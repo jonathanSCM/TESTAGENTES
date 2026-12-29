@@ -1,0 +1,37 @@
+# Puerta final. Marca el trabajo "fabrica" como obligatorio en la protección de la rama principal.
+name: fabrica
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: fabrica-${{ github.head_ref }}
+  cancel-in-progress: true
+jobs:
+  fabrica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: corepack enable
+      - if: hashFiles('**/pubspec.yaml') != ''
+        uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Aprobaciones, trazabilidad y verificaciones
+        run: node .fabrica/bin/fabrica.mjs ci --ejecutar
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: registro-fabrica, path: .fabrica/registro, include-hidden-files: true }

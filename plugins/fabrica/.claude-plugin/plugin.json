@@ -1,0 +1,9 @@
+{
+  "name": "fabrica",
+  "displayName": "ProShop Software Factory",
+  "version": "1.0.0",
+  "description": "Fábrica de software con 9 agentes, aprobaciones humanas y verificación que no se puede saltar. Para NestJS, Express, Next.js, Prisma, PostgreSQL y Flutter.",
+  "author": { "name": "ProShop" },
+  "repository": "https://github.com/jonathanSCM/TESTAGENTES",
+  "keywords": ["agentes", "sdlc", "nestjs", "nextjs", "flutter"]
+}

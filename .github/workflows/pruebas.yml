@@ -1,0 +1,14 @@
+name: pruebas
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  pruebas:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test tests/motor.test.mjs tests/guardia.test.mjs
