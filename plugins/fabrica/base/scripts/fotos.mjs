@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 import { entorno, puertoLibre, raiz, responde } from './comun.mjs';
 
 entorno();
-const args = process.argv.slice(2); const op = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))); const pedidas = args.filter((a) => a.startsWith('/'));
+const args = process.argv.slice(2); const op = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => { const [k, v = true] = a.slice(2).split('='); return [k, v]; })); const pedidas = args.filter((a) => a.startsWith('/'));
 const CORREO = op.rol ?? 'dueno@demo.com'; const CLAVE = op.clave ?? 'demo1234'; const DIR = '.fotos'; fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR);
 let servidor; let base = op.url;
 if (!base) {
@@ -29,13 +29,13 @@ try {
     pag.on('response', (r) => { if (r.status() >= 500) problemas.add(`${aqui} (${nombre}): respondió ${r.status()}`); });
     const foto = async (ruta) => {
       aqui = ruta; const r = await pag.goto(base + ruta, { waitUntil: 'load' }); await pag.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {}); if (r && r.status() >= 400) problemas.add(`${ruta}: respondió ${r.status()}`);
-      const m = await pag.evaluate(() => { const an = document.documentElement.clientWidth; const fuera = [...document.querySelectorAll('main *')].filter((e) => { const b = e.getBoundingClientRect(); if (b.width === 0 || b.right <= an + 1) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowX)) return false; return true; })[0]; const cortado = [...document.querySelectorAll('main h1, main h2, main button, main th')].find((e) => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible' && getComputedStyle(e).textOverflow !== 'ellipsis'); return { fuera: fuera && `${fuera.tagName.toLowerCase()} "${(fuera.textContent ?? '').trim().slice(0, 40)}"`, cortado: cortado?.textContent?.trim().slice(0, 40), raros: (document.querySelector('main')?.innerText.match(/\b(undefined|NaN|Invalid Date|\[object Object\]|null)\b/) ?? [])[0] }; });
-      if (m.fuera) problemas.add(`${ruta} (${nombre}): se sale de la pantalla: ${m.fuera}`); if (m.cortado) problemas.add(`${ruta} (${nombre}): texto cortado: ${m.cortado}`); if (m.raros) problemas.add(`${ruta} (${nombre}): aparece "${m.raros}" en la pantalla`);
+      const m = await pag.evaluate(() => { const an = document.documentElement.clientWidth; const fuera = [...document.querySelectorAll('main *')].filter((e) => { const b = e.getBoundingClientRect(); if (b.width === 0 || b.right <= an + 1) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowX)) return false; return true; })[0]; const cortado = [...document.querySelectorAll('main h1, main h2, main th, main button, main a, main span')].find((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis' && !/(auto|scroll)/.test(getComputedStyle(e).overflowX) && !e.classList.contains('sr-only') && !e.querySelector('.truncate')); return { fuera: fuera && `${fuera.tagName.toLowerCase()} "${(fuera.textContent ?? '').trim().slice(0, 40)}"`, cortado: cortado?.textContent?.trim().slice(0, 40), raros: (document.querySelector('main')?.innerText.match(/\b(undefined|NaN|Invalid Date|\[object Object\]|null)\b/) ?? [])[0] }; });
+      if (m.fuera) problemas.add(`${ruta} (${nombre}): se sale de la pantalla: ${m.fuera}`); if (m.cortado) problemas.add(`${ruta} (${nombre}): texto que no entra en su espacio: ${m.cortado}`); if (m.raros) problemas.add(`${ruta} (${nombre}): aparece "${m.raros}" en la pantalla`);
       await pag.screenshot({ path: `${DIR}/${nombre}${ruta.replace(/[^\w]+/g, '-').replace(/-$/, '').slice(0, 40) || '-inicio'}.png` }); hechas++;
     };
     if (!pedidas.length) await foto('/ingresar'); else await pag.goto(`${base}/ingresar`, { waitUntil: 'networkidle' });
     await pag.fill('input[name=correo]', CORREO); await pag.fill('input[name=clave]', CLAVE); await pag.click('button[type=submit]'); await pag.waitForURL((u) => !u.pathname.startsWith('/ingresar'));
-    if (op.oscuro !== undefined) await pag.evaluate(() => localStorage.setItem('theme', 'dark'));
+    if (op.oscuro) await pag.evaluate(() => localStorage.setItem('theme', 'dark'));
     if (!rutas.length) {
       const menu = await pag.$$eval('nav a, aside a', (l) => [...new Set(l.map((a) => a.getAttribute('href')))].filter((h) => h?.startsWith('/'))); rutas = [...menu]; const forma = (x) => x.split('?')[0].replace(/[0-9a-f-]{36}/, ':id'); const sumar = (h) => { if (!h.startsWith('/archivos') && !rutas.some((x) => forma(x) === forma(h))) rutas.push(h); };
       for (const r of menu) { await pag.goto(base + r, { waitUntil: 'networkidle' }).catch(() => {}); const hijas = await pag.$$eval('main a[href^="/"]', (l) => l.map((a) => a.getAttribute('href'))); for (const h of hijas) sumar(h);

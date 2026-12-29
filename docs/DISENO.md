@@ -1,0 +1,39 @@
+# Por qué cambió
+
+La versión 1 tenía 9 agentes, aprobaciones y verificación obligatoria. Su primer sistema real (alquiler para eventos) salió mal, y el registro muestra por qué.
+
+| Dato de esa corrida | Valor |
+|---|---|
+| Gasto registrado | US$ 21,60 |
+| Coordinar y revisar | 52% (18 revisiones) |
+| Pantallas | 6% |
+| Código de pruebas contra código del sistema | 4.443 líneas contra 2.350 |
+| Verificaciones de área y de punta a punta | 41 |
+| Avance | 1 entrega de 7, sin pedidos |
+
+## Errores de diseño
+
+1. **Cada control parecía razonable y juntos ahogaron el trabajo.** Todas las tareas quedaron en "riesgo alto", así que el modo económico nunca se activó.
+2. **Nadie cuidaba lo visual.** El principio "sin dependencias que ningún criterio pida" llevó a una sola hoja de estilos, y ninguna prueba dice "está feo".
+3. **Agentes que no se ven entre sí** hacen sistemas desparejos y releen lo mismo.
+4. **Empezar de cero cada vez** es pagar siempre lo que ya se sabe hacer.
+
+## Qué se cambió
+
+| Antes | Ahora |
+|---|---|
+| Andamiaje escrito por agentes | Base propia, copiada en segundos |
+| 9 agentes y un coordinador | Un constructor y un crítico al final |
+| Aprobaciones por comando | Una ronda de preguntas y listo |
+| Pruebas de cada criterio | Reglas críticas, más fotos de todas las pantallas |
+| Aprende si alguien edita archivos | Aprende de cada corrección y guarda piezas |
+
+Coincide con lo que contó [Anthropic sobre su propio sistema](https://www.anthropic.com/engineering/harness-design-long-running-apps): quitaron la división en etapas, dejaron una sesión continua y movieron la evaluación al final.
+
+## Qué está probado
+
+- En Windows y Linux, desde GitHub Actions: crear un sistema en una carpeta vacía, levantar la base incluida, compilar y fotografiar todo.
+- Ganchos, memoria y piezas, con pruebas propias.
+- La base, construyendo encima el mismo sistema de alquiler. Ese ejercicio corrigió varios errores de la base.
+
+**Falta:** una corrida de `crear` hecha por Claude Code de principio a fin, y con ella el costo y el tiempo reales.

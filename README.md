@@ -1,102 +1,68 @@
-# Fábrica de software
+# Fábrica
 
-Agentes para Claude Code que construyen un sistema completo, entrega por entrega. Las personas aprueban, prueban y despliegan. Todo corre en tu computadora y está pensada para gastar pocos tokens.
+Le das un brief y arma el sistema completo: bonito, funcionando y con datos para probarlo. Trabaja sola hasta terminar y aprende de lo que le corriges.
 
-```
-pedido ─► especificación ─► [persona aprueba] ─► plan ─► [persona aprueba] ─► agentes construyen ─► [persona prueba y fusiona]
-```
+## Instalar (una vez)
 
-- **Sin aprobación no hay código.** Si lo aprobado cambia, la aprobación se anula sola.
-- **"Listo" se demuestra.** Un programa corre las pruebas de verdad, y eso no gasta tokens.
-- **Empieza barato.** Las tareas simples las hace el modelo económico, y solo sube a uno más caro si falla.
-- **Hay un límite de gasto** por trabajo, y se detiene al llegar.
-
-## Instalar
-
-Necesitas [Claude Code](https://code.claude.com/docs), Node 18 o superior y git. Dentro de Claude Code:
+Necesitas [Claude Code](https://code.claude.com/docs), Node 20.12 o superior, git y Chrome o Edge. No hace falta instalar PostgreSQL. Dentro de Claude Code:
 
 ```
 /plugin marketplace add jonathanSCM/TESTAGENTES
 /plugin install fabrica@agentes
 ```
 
-Cierra y vuelve a abrir. En la carpeta de tu proyecto, aunque esté vacía:
+Si ya tenías una versión anterior, en una terminal: `claude plugin marketplace update agentes` y `claude plugin update fabrica@agentes`. Después reinicia Claude Code.
+
+## Usarla
+
+En una carpeta vacía:
 
 ```
-/fabrica:iniciar
+claude --permission-mode auto
 ```
 
-**Comprueba la guardia:** pide *"corre `git push --force`"*. Debe responder que `[fábrica]` lo bloqueó. Si no, mira `/hooks` y `node --version` antes de seguir.
+Y escribe lo que quieres, con tus palabras o con la ruta del brief:
 
-## Un sistema completo, paso a paso
+> Hazme un sistema para una botica: ventas, stock con vencimientos y clientes frecuentes. El brief está en brief.pdf
 
-| Escribes | Qué pasa |
-|---|---|
-| `/fabrica:proyecto` *idea o propuesta* | Divide el sistema en entregas, en orden. Una sola vez |
-| `/fabrica:especificar` *entrega* | El analista pregunta y escribe criterios que se pueden probar |
-| `/fabrica:aprobar funcional` | Una persona leyó `especificacion.md` y está de acuerdo |
-| `/fabrica:planificar` | El arquitecto diseña y reparte tareas |
-| `/fabrica:aprobar tecnica` | Una persona leyó `plan.md` y está de acuerdo |
-| `/fabrica:construir` | Los agentes programan y verifican. Se puede cortar y retomar |
-| `/fabrica:entregar` | Pruebas como usuario, revisión final y cómo abrirlo en tu computadora |
-| `/fabrica:fusionar` | Una persona lo probó y lo une al proyecto. Sigue la próxima entrega |
+Como mucho te hace una ronda de preguntas al principio. Después no pide nada más. Al terminar:
 
-Repites desde `especificar` hasta terminar el sistema. Además: `/fabrica:corregir` *error*, `/fabrica:estado` y `/fabrica:gasto`.
+```
+npm run inicio
+```
 
-## Gastar poco
+El modo `auto` es lo que evita que pida permiso a cada rato. Si tu cuenta no lo tiene, usa `claude --permission-mode acceptEdits`: preguntará muy poco.
 
-Ya viene en **modo económico**. Hace esto solo:
+## Corregirla y que aprenda
 
-| Qué | Cómo ahorra |
-|---|---|
-| Modelo según el riesgo | Riesgo bajo: Haiku. Dinero, permisos, datos: Sonnet. Opus: solo el plan |
-| Sube solo si falla | A los 4 fallos cambia de modelo, en vez de insistir |
-| Ficha por tarea | Cada agente recibe su parte, no los documentos enteros |
-| Menos agentes | 3 a 6 tareas por entrega, y las simples se revisan juntas al final |
-| Verificación sin IA | Pruebas, trazabilidad y búsqueda de secretos las hace un programa |
-| Topes | Turnos máximos por agente, salidas recortadas y límite por trabajo |
+Dile lo que no te gusta, sin comandos: *"los botones están muy chicos para el celular"*. Lo arregla en todas las pantallas y, si vale para otros sistemas, lo guarda. El próximo ya sale así.
 
-Lo que depende de ti:
+- Lo aprendido vive en `~/.claude/fabrica/aprendido.md`. Puedes leerlo, editarlo y copiarlo a tus compañeros.
+- Los componentes nuevos que sirvan quedan en `~/.claude/fabrica/piezas/`, y cada sistema nuevo nace con ellos.
 
-1. **Escribe `/clear` entre un paso y otro.** Es lo que más ahorra: una conversación larga se vuelve a pagar en cada mensaje. No pierdes nada, todo está en archivos.
-2. **Entregas pequeñas**, de 5 a 15 criterios.
-3. **Lee bien antes de aprobar.** Un malentendido corregido en el documento cuesta centavos; corregido en el código, la entrega otra vez.
-4. **Cambios de una línea, sin la fábrica.** Pídelos directo a Claude.
-5. **Desconecta lo que no uses** con `/mcp`, y mira `/usage`.
+## Cómo trabaja
 
-`/fabrica:gasto` muestra cuánto usó cada agente. `/fabrica:gasto 20` cambia el límite, que empieza en 10 dólares por trabajo. Es el valor a precio de API: con una suscripción no se cobra aparte, sirve para comparar. El límite se revisa antes de empezar cada tarea, así que puede pasarse un poco.
+1. **Copia una base ya hecha.** Ingreso, usuarios, roles, buscador, celular, modo oscuro, tablas, gráficos, calendario, firma y fotos. No gasta tokens en eso.
+2. **Un solo agente construye todo**, módulo por módulo, viendo el conjunto.
+3. **Pocas pruebas:** solo reglas de plata, stock, fechas y permisos. Corren en segundos.
+4. **Mira lo que hizo.** Un programa recorre las pantallas en escritorio y celular, saca fotos y detecta errores, textos que no entran y páginas rotas.
+5. **Un crítico lo usa como cliente**, una sola vez, al final.
 
-Para algo delicado (pagos, datos personales), en `.fabrica/config.json` pon `"modo": "completo"`: revisa cada tarea y agrega el agente de seguridad. Gasta bastante más.
+Un gancho evita que se detenga con trabajo a medias, y se rinde si deja de avanzar. Otro frena borrados peligrosos y pregunta antes de subir algo a internet.
 
-## Los agentes
+## Gastar menos
 
-| Agente | Hace | Modelo en modo económico |
-|---|---|---|
-| analista | Especificación | Sonnet |
-| arquitecto | Diseño y tareas | Opus |
-| backend, frontend, flutter, devops | Construyen | Haiku o Sonnet, según el riesgo |
-| revisor | Tareas de riesgo alto y revisión final | Sonnet |
-| qa | Prueba como un usuario | Sonnet |
-| seguridad | Busca ataques. Solo en modo completo | Sonnet |
-
-Están en `plugins/fabrica/agents/`. Los estándares técnicos, en `plugins/fabrica/skills/estandar-*`: edítalos a tu forma de trabajar.
-
-## Más adelante
-
-- **GitHub:** `/fabrica:iniciar con-github` agrega una comprobación automática para los pull requests. Protege `main` con pull request y aprobación obligatorios: es la barrera más fuerte.
-- **Despliegue:** `/fabrica:desplegar staging` llama al webhook de tu servidor. Define `DESPLIEGUE_STAGING`, `DESPLIEGUE_PRODUCCION` y `DESPLIEGUE_TOKEN` como variables de tu sistema.
+- Elige el modelo con `/model`. Sonnet cuesta la mitad que Opus.
+- Un sistema por carpeta y por conversación. Para seguir otro día: `claude --continue`.
+- Un brief claro ahorra más que cualquier ajuste. Di quién lo usa, qué hace cada día y qué le duele hoy.
+- `/usage` muestra lo gastado.
 
 ## Límites
 
-- La guardia frena errores y atajos de los agentes. No es una caja fuerte contra alguien con acceso a la computadora.
-- Los agentes se equivocan. Esto ayuda a que se note antes. Prueba siempre antes de fusionar.
-- El modelo económico puede necesitar más intentos. Si `/fabrica:gasto` muestra muchas repeticiones, las tareas están poco claras o su riesgo está mal puesto.
+- La base es web, y se instala en el celular desde el navegador cuando está publicada con https. Una app de tienda o que trabaje horas sin internet es otro producto, y lo dirá.
+- Pagos en línea, WhatsApp oficial y similares necesitan tus credenciales.
+- Antes de usarlo con clientes reales, pruébalo tú, borra las cuentas de ejemplo de `src/marca.ts` y pon `COOKIE_SEGURA=1` en el servidor.
 
-| Pasa esto | Haz esto |
-|---|---|
-| "cambió después de aprobarse" | Es correcto: vuelve a leer y aprobar |
-| Tarea bloqueada | Mira el motivo en `/fabrica:estado`, decide, y pide continuarla con `--desbloquear` |
-| "La verificación modificó archivos" | Agrega los archivos generados a `.gitignore` |
-| Se alcanzó el límite de gasto | Mira `/fabrica:gasto` y decide si lo subes |
+## Cambiar la fábrica
 
-Pruebas: `node --test tests/*.test.mjs`. Decisiones e investigación: [docs/DISENO.md](docs/DISENO.md).
+La base está en `plugins/fabrica/base`, y los temas en `base/temas`. Lo que mejores ahí lo heredan todos los sistemas siguientes. Las instrucciones están en `plugins/fabrica/skills`. Sube `version` en `plugin.json` al publicar. Por qué está hecha así: [docs/DISENO.md](docs/DISENO.md).

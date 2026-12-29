@@ -18,6 +18,9 @@
 
 @layer base {
   * { border-color: var(--linea); }
+  /* Lo ancho (filtros, tablas) se desplaza por dentro en vez de estirar la pantalla del celular. */
+  :where(.grid) { grid-template-columns: minmax(0, 1fr); }
+  :where(.grid) > * { min-width: 0; }
   html { color-scheme: light; -webkit-text-size-adjust: 100%; }
   html.dark { color-scheme: dark; }
   body { background: var(--fondo); color: var(--tinta); font-size: 0.9375rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
