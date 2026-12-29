@@ -7,8 +7,25 @@ jobs:
       fail-fast: false
       matrix: { os: [ubuntu-latest, windows-latest] }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node --test tests/motor.test.mjs tests/guardia.test.mjs
+      - run: node --test tests/fabrica.test.mjs
+      # Un sistema nuevo desde cero, como lo haría una persona: sin PostgreSQL instalado.
+      - name: Sistema nuevo de punta a punta
+        run: |
+          export FABRICA_MEMORIA="$RUNNER_TEMP/memoria"; mkdir -p "$RUNNER_TEMP/mi sistema"; cd "$RUNNER_TEMP/mi sistema"
+          git config --global user.email a@a.a; git config --global user.name a
+          mkdir -p "$FABRICA_MEMORIA/piezas"; echo "export const Pieza = () => null;" > "$FABRICA_MEMORIA/piezas/pieza.tsx"; echo '- `pieza.tsx`: prueba' > "$FABRICA_MEMORIA/piezas/indice.md"
+          node "$GITHUB_WORKSPACE/plugins/fabrica/scripts/nuevo.mjs" --nombre "Botica Ñandú" --tema mercado
+          test -f src/components/propias/pieza.tsx; grep -q 'pieza.tsx' CLAUDE.md
+          npm run bd -- reiniciar
+          npm run revisar -- --todo
+          npm run fotos
+          npm run bd -- parar
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "fotos-${{ matrix.os }}", path: "${{ runner.temp }}/mi sistema/.fotos/lamina*", include-hidden-files: true }

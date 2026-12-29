@@ -1,0 +1,20 @@
+'use client';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { dinero, dineroCorto } from '@/lib/dinero';
+
+type Formato = 'dinero' | 'numero';
+const largo = (f: Formato) => (v: unknown) => (f === 'dinero' ? dinero(Number(v)) : Number(v).toLocaleString('es-BO')); const corto = (f: Formato) => (v: number) => (f === 'dinero' ? dineroCorto(v) : v.toLocaleString('es-BO', { notation: 'compact' }));
+export interface Serie { clave: string; nombre: string }
+const caja = { contentStyle: { background: 'var(--panel)', border: '1px solid var(--linea)', borderRadius: 'var(--radio)', color: 'var(--tinta)', fontSize: 13, boxShadow: '0 8px 24px rgb(0 0 0 / .12)' }, itemStyle: { color: 'var(--tinta)' }, labelStyle: { color: 'var(--suave)' } };
+const eje = { tickLine: false, axisLine: false, tick: { fill: 'var(--suave)', fontSize: 12 } } as const;
+const Leyenda = ({ series }: { series: { nombre: string; color: string; valor?: string }[] }) => <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">{series.map((s) => <li key={s.nombre} className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px]" style={{ background: s.color }} /><span className="text-suave">{s.nombre}</span>{s.valor && <strong className="cifras">{s.valor}</strong>}</li>)}</ul>;
+/** `datos` lleva `nombre` (eje) y una clave numérica por serie. */
+export function Tendencia({ datos, series, formato = 'numero', tipo = 'area', alto = 240 }: { datos: Record<string, string | number>[]; series: Serie[]; formato?: Formato; tipo?: 'area' | 'barras'; alto?: number }) {
+  const G = tipo === 'area' ? AreaChart : BarChart;
+  return <div className="grid gap-3">{series.length > 1 && <Leyenda series={series.map((s, i) => ({ nombre: s.nombre, color: `var(--g${i + 1})` }))} />}<ResponsiveContainer width="100%" height={alto}><G data={datos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}><CartesianGrid vertical={false} stroke="var(--linea)" /><XAxis dataKey="nombre" {...eje} minTickGap={16} /><YAxis width={formato === 'dinero' ? 68 : 36} allowDecimals={false} tickFormatter={corto(formato)} {...eje} /><Tooltip {...caja} cursor={{ fill: 'var(--hundido)', stroke: 'var(--linea)' }} formatter={largo(formato)} />{series.map((s, i) => tipo === 'area' ? <Area key={s.clave} type="monotone" isAnimationActive={false} dataKey={s.clave} name={s.nombre} stroke={`var(--g${i + 1})`} strokeWidth={2.5} fill={`var(--g${i + 1})`} fillOpacity={0.12} /> : <Bar key={s.clave} isAnimationActive={false} dataKey={s.clave} name={s.nombre} fill={`var(--g${i + 1})`} radius={[4, 4, 0, 0]} maxBarSize={36} />)}</G></ResponsiveContainer></div>;
+}
+/** Partes de un total. Hasta 5; el resto, en "Otros". */
+export function Reparto({ datos, formato = 'numero', centro }: { datos: { nombre: string; valor: number }[]; formato?: Formato; centro?: string }) {
+  const total = datos.reduce((a, d) => a + d.valor, 0);
+  return <div className="flex flex-wrap items-center justify-center gap-6"><div className="relative size-40"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={datos} dataKey="valor" nameKey="nombre" innerRadius="70%" outerRadius="100%" paddingAngle={2} stroke="none" isAnimationActive={false}>{datos.map((d, i) => <Cell key={d.nombre} fill={`var(--g${(i % 5) + 1})`} />)}</Pie><Tooltip {...caja} formatter={largo(formato)} /></PieChart></ResponsiveContainer><div className="pointer-events-none absolute inset-0 grid place-content-center text-center"><strong className="cifras font-titulo text-lg">{corto(formato)(total)}</strong>{centro && <span className="text-xs text-suave">{centro}</span>}</div></div><ul className="grid min-w-40 flex-1 gap-2 text-sm">{datos.map((d, i) => <li key={d.nombre} className="flex items-center gap-2"><i className="size-2.5 rounded-[3px]" style={{ background: `var(--g${(i % 5) + 1})` }} /><span className="flex-1 truncate">{d.nombre}</span><span className="cifras font-semibold">{total ? Math.round((d.valor / total) * 100) : 0}%</span></li>)}</ul></div>;
+}

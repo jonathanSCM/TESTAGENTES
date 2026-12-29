@@ -1,0 +1,2 @@
+import { Esqueleto } from '@/components/ui/basicos';
+export default function Cargando() { return <div aria-busy className="grid gap-6"><div className="grid gap-2"><Esqueleto className="h-9 w-56" /><Esqueleto className="h-5 w-80 max-w-full" /></div><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <Esqueleto key={i} className="h-32" />)}</div><Esqueleto className="h-80" /></div>; }

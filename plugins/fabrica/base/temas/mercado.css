@@ -1,0 +1,18 @@
+/* Tiendas, boticas, restaurantes, distribución. Verde hoja con limón, ágil, botones grandes. */
+@import "@fontsource-variable/outfit/index.css";
+@import "@fontsource-variable/figtree/index.css";
+:root {
+  --fuente-titulo: "Outfit Variable"; --fuente-texto: "Figtree Variable"; --radio: 0.9rem;
+  --fondo: #f5f7f4; --panel: #ffffff; --hundido: #eaf0e8; --tinta: #16261c; --suave: #586b5e; --linea: #dbe4d9;
+  --acento: #176b3a; --sobre-acento: #ffffff; --destello: #d8e84b;
+  --barra: #0f3d23; --barra-tinta: #f0f7f0; --barra-suave: #9fc0aa; --barra-activa: #1d5735;
+  --bien: #176b3a; --ojo: #8f6100; --mal: #b62d25; --info: #26629c;
+  --g1: #176b3a; --g2: #a9bd1c; --g3: #e08a2e; --g4: #4b8fb8; --g5: #93a598;
+}
+.dark {
+  --fondo: #0e1711; --panel: #16221a; --hundido: #1f2e24; --tinta: #ebf4ec; --suave: #9db3a3; --linea: #2b3d31;
+  --acento: #6fd096; --sobre-acento: #052412; --destello: #d8e84b;
+  --barra: #0a120d; --barra-tinta: #f0f7f0; --barra-suave: #8ea896; --barra-activa: #1e3a29;
+  --bien: #6fd096; --ojo: #ecbb55; --mal: #f28d86; --info: #88bbec;
+  --g1: #6fd096; --g2: #d8e84b; --g3: #f0ad6a; --g4: #85c0e2; --g5: #7f9486;
+}

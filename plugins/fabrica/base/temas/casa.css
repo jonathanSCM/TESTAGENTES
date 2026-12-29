@@ -1,0 +1,18 @@
+/* Inmobiliarias, hoteles, arquitectura, mueblerías. Petróleo y latón, títulos con serifa. */
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+:root {
+  --fuente-titulo: "Fraunces Variable"; --fuente-texto: "Hanken Grotesk Variable"; --radio: 0.3rem;
+  --fondo: #f3f5f5; --panel: #ffffff; --hundido: #e6ebeb; --tinta: #12292d; --suave: #566a6e; --linea: #d3dcdd;
+  --acento: #0f4f5c; --sobre-acento: #ffffff; --destello: #b98a2f;
+  --barra: #0c3640; --barra-tinta: #eef5f5; --barra-suave: #94b3b8; --barra-activa: #1a4d58;
+  --bien: #1f7050; --ojo: #8a5f0c; --mal: #a82f35; --info: #0f4f5c;
+  --g1: #0f4f5c; --g2: #b98a2f; --g3: #6f9c8c; --g4: #a4584a; --g5: #8da0a3;
+}
+.dark {
+  --fondo: #0b1719; --panel: #122326; --hundido: #1a3034; --tinta: #e8f1f1; --suave: #98b0b3; --linea: #26403f;
+  --acento: #74c0ce; --sobre-acento: #04252c; --destello: #dbb15a;
+  --barra: #071113; --barra-tinta: #eef5f5; --barra-suave: #86a2a6; --barra-activa: #163840;
+  --bien: #66c39c; --ojo: #e2b45c; --mal: #ec8c8e; --info: #74c0ce;
+  --g1: #74c0ce; --g2: #dbb15a; --g3: #94c4b2; --g4: #d98f80; --g5: #7b9396;
+}

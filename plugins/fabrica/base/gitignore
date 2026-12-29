@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.datos/
+.fotos/
+.fabrica/.seguir.json
+.env
+.env.*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo

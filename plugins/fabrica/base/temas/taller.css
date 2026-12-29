@@ -1,0 +1,18 @@
+/* Minería, transporte, talleres, construcción, fábricas. Grafito con naranja de seguridad, compacto. */
+@import "@fontsource-variable/hanken-grotesk/index.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+:root {
+  --fuente-titulo: "Hanken Grotesk Variable"; --fuente-texto: "Hanken Grotesk Variable"; --radio: 0.35rem;
+  --fondo: #f2f4f4; --panel: #ffffff; --hundido: #e8ebeb; --tinta: #182022; --suave: #5a6669; --linea: #d6dcdd;
+  --acento: #b8400a; --sobre-acento: #ffffff; --destello: #ffb000;
+  --barra: #1b2326; --barra-tinta: #eef2f2; --barra-suave: #97a5a9; --barra-activa: #303b3f;
+  --bien: #20744a; --ojo: #966000; --mal: #b3261e; --info: #1f6291;
+  --g1: #b8400a; --g2: #33474d; --g3: #e0a100; --g4: #5f8b8f; --g5: #9aa7aa;
+}
+.dark {
+  --fondo: #101516; --panel: #182022; --hundido: #212b2e; --tinta: #edf2f2; --suave: #9aa8ab; --linea: #2f3b3e;
+  --acento: #ff8a4c; --sobre-acento: #2a0e00; --destello: #ffb000;
+  --barra: #0b0f10; --barra-tinta: #eef2f2; --barra-suave: #8c9a9e; --barra-activa: #243034;
+  --bien: #5ec08f; --ojo: #f0b840; --mal: #f28b82; --info: #7fbce6;
+  --g1: #ff8a4c; --g2: #9db3b9; --g3: #f0c040; --g4: #7fb3b8; --g5: #6f7d80;
+}

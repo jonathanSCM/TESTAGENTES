@@ -7,7 +7,8 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/scripts/inicio.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/scripts/ganchos.mjs",
+              "inicio"
             ],
             "timeout": 20
           }
@@ -16,45 +17,16 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs",
-              "antes"
+              "${CLAUDE_PLUGIN_ROOT}/scripts/ganchos.mjs",
+              "cuidar"
             ],
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "^fabrica:(backend|frontend|flutter|devops)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs",
-              "fin"
-            ],
-            "timeout": 60
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs",
-              "gasto"
-            ],
-            "timeout": 30
+            "timeout": 20
           }
         ]
       }
@@ -66,10 +38,10 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs",
-              "gasto"
+              "${CLAUDE_PLUGIN_ROOT}/scripts/ganchos.mjs",
+              "seguir"
             ],
-            "timeout": 30
+            "timeout": 20
           }
         ]
       }

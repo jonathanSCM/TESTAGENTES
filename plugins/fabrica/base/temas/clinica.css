@@ -1,0 +1,18 @@
+/* Salud, laboratorios, seguros, educación. Azul hospital sobre claro, menú blanco, mucho aire. */
+@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/manrope/index.css";
+:root {
+  --fuente-titulo: "Manrope Variable"; --fuente-texto: "Manrope Variable"; --radio: 0.8rem;
+  --fondo: #f3f7fa; --panel: #ffffff; --hundido: #e8f0f5; --tinta: #10293a; --suave: #55707f; --linea: #d7e3ea;
+  --acento: #0a6590; --sobre-acento: #ffffff; --destello: #35b6a6;
+  --barra: #ffffff; --barra-tinta: #10293a; --barra-suave: #5d7684; --barra-activa: #e1eff6;
+  --bien: #167353; --ojo: #935f00; --mal: #b42c3f; --info: #0a6590;
+  --g1: #0a6590; --g2: #35b6a6; --g3: #8a78d0; --g4: #e59a4a; --g5: #90a7b3;
+}
+.dark {
+  --fondo: #0c161d; --panel: #12212b; --hundido: #1a2d39; --tinta: #e8f2f7; --suave: #95adba; --linea: #253b48;
+  --acento: #63bbe4; --sobre-acento: #04202f; --destello: #5fd3c4;
+  --barra: #0f1c24; --barra-tinta: #e8f2f7; --barra-suave: #8fa7b4; --barra-activa: #1d3442;
+  --bien: #5fc9a0; --ojo: #e9b45a; --mal: #f08c98; --info: #63bbe4;
+  --g1: #63bbe4; --g2: #5fd3c4; --g3: #b0a2ee; --g4: #f0b678; --g5: #7d95a2;
+}

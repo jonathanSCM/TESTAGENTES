@@ -1,0 +1,18 @@
+/* Contabilidad, cobranzas, legal, consultoría, software. Tinta azul, sobrio, denso y preciso. */
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+:root {
+  --fuente-titulo: "Instrument Sans Variable"; --fuente-texto: "Instrument Sans Variable"; --radio: 0.45rem;
+  --fondo: #f4f5f9; --panel: #ffffff; --hundido: #e9ebf3; --tinta: #131a33; --suave: #5b637d; --linea: #d9dce8;
+  --acento: #2a45c2; --sobre-acento: #ffffff; --destello: #13b38b;
+  --barra: #131a33; --barra-tinta: #eef0fa; --barra-suave: #9aa3c4; --barra-activa: #263058;
+  --bien: #14745a; --ojo: #8e5e00; --mal: #b3263f; --info: #2a45c2;
+  --g1: #2a45c2; --g2: #13b38b; --g3: #e2a33b; --g4: #b0569f; --g5: #8f97b3;
+}
+.dark {
+  --fondo: #0d1122; --panel: #151b32; --hundido: #1e2542; --tinta: #ebeefa; --suave: #9ea7c6; --linea: #2b3355;
+  --acento: #93a6ff; --sobre-acento: #0b1440; --destello: #3fd6b0;
+  --barra: #090c1a; --barra-tinta: #eef0fa; --barra-suave: #8c96ba; --barra-activa: #222b50;
+  --bien: #55cba6; --ojo: #e8b556; --mal: #f288a0; --info: #93a6ff;
+  --g1: #93a6ff; --g2: #3fd6b0; --g3: #f0c068; --g4: #dc8fce; --g5: #7f88a8;
+}

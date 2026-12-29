@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(npm run *)", "Bash(npm install *)", "Bash(npm test *)", "Bash(npx *)", "Bash(node *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(ls *)", "Bash(mkdir *)", "Read", "Edit", "Write", "WebSearch", "WebFetch"]
+  },
+  "extraKnownMarketplaces": { "agentes": { "source": { "source": "github", "repo": "jonathanSCM/TESTAGENTES" } } },
+  "enabledPlugins": { "fabrica@agentes": true }
+}

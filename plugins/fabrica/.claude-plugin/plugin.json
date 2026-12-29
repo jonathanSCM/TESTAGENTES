@@ -1,9 +1,17 @@
 {
   "name": "fabrica",
   "displayName": "Fábrica de software",
-  "version": "1.1.0",
-  "description": "Fábrica de software con 9 agentes, aprobaciones humanas y verificación que no se puede saltar. Para NestJS, Express, Next.js, Prisma, PostgreSQL y Flutter.",
-  "author": { "name": "Fábrica de software" },
+  "version": "2.0.0",
+  "description": "Le das un brief y arma el sistema completo, bonito y funcionando, sin pedir comandos. Aprende de tus correcciones.",
+  "author": {
+    "name": "Fábrica de software"
+  },
   "repository": "https://github.com/jonathanSCM/TESTAGENTES",
-  "keywords": ["agentes", "sdlc", "nestjs", "nextjs", "flutter"]
+  "keywords": [
+    "sistema",
+    "brief",
+    "nextjs",
+    "autonomo",
+    "diseño"
+  ]
 }

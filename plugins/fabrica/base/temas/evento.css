@@ -1,0 +1,18 @@
+/* Eventos, gastronomía, belleza, ocio. Ciruela con caléndula: festivo pero serio. */
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/figtree/index.css";
+:root {
+  --fuente-titulo: "Bricolage Grotesque Variable"; --fuente-texto: "Figtree Variable"; --radio: 0.7rem;
+  --fondo: #f6f5f8; --panel: #ffffff; --hundido: #eeecf2; --tinta: #241a2b; --suave: #6b6175; --linea: #e0dce6;
+  --acento: #6d2a60; --sobre-acento: #ffffff; --destello: #f0a52b;
+  --barra: #2a1730; --barra-tinta: #f5eef7; --barra-suave: #b7a3bf; --barra-activa: #43264b;
+  --bien: #1c7a4d; --ojo: #a35c00; --mal: #b8283a; --info: #2f5fb3;
+  --g1: #6d2a60; --g2: #f0a52b; --g3: #3b8f86; --g4: #c0587c; --g5: #8a7f94;
+}
+.dark {
+  --fondo: #17111b; --panel: #211926; --hundido: #2b2131; --tinta: #f3ecf5; --suave: #ad9fb5; --linea: #3a2e41;
+  --acento: #d58bc4; --sobre-acento: #2a1025; --destello: #f0a52b;
+  --barra: #120c16; --barra-tinta: #f5eef7; --barra-suave: #a390ab; --barra-activa: #34203b;
+  --bien: #5cc793; --ojo: #f0b254; --mal: #f0808d; --info: #8fb2f2;
+  --g1: #d58bc4; --g2: #f0a52b; --g3: #6fc4ba; --g4: #ee8fae; --g5: #ad9fb5;
+}

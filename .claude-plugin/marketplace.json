@@ -1,8 +1,14 @@
 {
   "name": "agentes",
-  "owner": { "name": "Fábrica de software" },
+  "owner": {
+    "name": "Fábrica de software"
+  },
   "description": "Agentes de desarrollo para Claude Code",
   "plugins": [
-    { "name": "fabrica", "source": "./plugins/fabrica", "description": "Fábrica de software: de un requerimiento a un sistema probado, con aprobaciones humanas" }
+    {
+      "name": "fabrica",
+      "source": "./plugins/fabrica",
+      "description": "Le das un brief y arma el sistema completo, bonito y funcionando"
+    }
   ]
 }
