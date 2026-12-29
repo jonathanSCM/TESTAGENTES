@@ -30,8 +30,8 @@ Investigación de diciembre de 2026.
 
 ## Qué está probado
 
-- Motor y guardia: 82 pruebas, con intentos de aprobar, falsear estado, subir a `main`, leer `.env` y saltar pruebas.
-- Carga en Claude Code 2.1.358 con un modelo simulado: comandos, `/fabrica:aprobar`, lanzamiento de agentes, modelo y estándares de cada uno.
+- Motor y guardia: 82 pruebas en Windows y Linux, con intentos de aprobar, falsear estado, subir a `main`, leer `.env` y saltar pruebas.
+- Instalación desde GitHub y carga en Claude Code 2.1.358 con un modelo simulado: comandos, `/fabrica:aprobar`, lanzamiento de agentes, modelo y estándares de cada uno.
 
 ## Qué falta probar
 

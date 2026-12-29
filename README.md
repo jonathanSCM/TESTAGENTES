@@ -97,7 +97,7 @@ Cada uno es un archivo en `plugins/fabrica/agents/`. El modelo se cambia en la l
 
 **Coolify.** Define las variables en tu sistema, no en el proyecto: `COOLIFY_WEBHOOK_STAGING`, `COOLIFY_WEBHOOK_PRODUCCION` y `COOLIFY_TOKEN`. En `config.json` pon la dirección de `salud` de cada ambiente. Si Coolify ya despliega solo desde `main`, fusionar el pull request es desplegar: `/fabrica:desplegar produccion` no hace falta.
 
-**GitHub sin computadora encendida (opcional).** `/fabrica:iniciar con-github` agrega un flujo para pedir cambios con `@claude` en un issue. Necesita la [app de Claude](https://github.com/apps/claude) y el secreto `ANTHROPIC_API_KEY`. Se cobra por uso de API.
+**GitHub sin computadora encendida (opcional).** `/fabrica:iniciar con-github` agrega un flujo para pedir cambios con `@claude` en un issue. Necesita la [app de Claude](https://github.com/apps/claude) y el secreto `ANTHROPIC_API_KEY`. Se cobra por uso de API. Mientras este repositorio sea privado, ese flujo no podrá descargar la fábrica sin un token de lectura adicional; empieza sin él.
 
 No hace falta un servidor para los agentes: corren en tu computadora, dentro de Claude Code.
 
