@@ -11,7 +11,7 @@ export const f = (d, ...a) => sh(d, process.execPath, [fs.existsSync(path.join(d
 export const poner = (d, r, t) => { const p = path.join(d, r); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, typeof t === 'string' ? t : JSON.stringify(t, null, 2)); };
 export function proyecto() {
   const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'fabrica con espacio ')));
-  sh(d, 'git', ['init', '-b', 'main']); sh(d, 'git', ['config', 'user.name', 'Jonathan']); sh(d, 'git', ['config', 'user.email', 'jonathan@proshop.test']);
+  sh(d, 'git', ['init', '-b', 'main']); sh(d, 'git', ['config', 'user.name', 'Persona Uno']); sh(d, 'git', ['config', 'user.email', 'uno@ejemplo.test']);
   poner(d, 'api/package.json', { name: 'api', type: 'module', dependencies: { express: '5' }, scripts: { lint: 'node --check src/cambio.mjs', test: 'node --test' } });
   return d;
 }
@@ -32,7 +32,7 @@ Centavos enteros.
 ## Fuera de alcance
 Tarjetas.
 `;
-export const TAREAS = { tareas: [{ id: 'T-001', titulo: 'Cálculo de cambio', area: 'api', depende_de: [], cubre: ['CA-001-01', 'CA-001-02'], archivos: ['api/src/cambio.mjs'], descripcion: 'Función pura que recibe total y pago en centavos y devuelve el cambio.', listo_cuando: ['devuelve 5000'] }] };
+export const TAREAS = { tareas: [{ id: 'T-001', titulo: 'Cálculo de cambio', area: 'api', riesgo: 'alto', depende_de: [], cubre: ['CA-001-01', 'CA-001-02'], archivos: ['api/src/cambio.mjs'], descripcion: 'Función pura que recibe total y pago en centavos y devuelve el cambio.', listo_cuando: ['devuelve 5000'] }] };
 export const CODIGO = `export function cambio(total, pago) { if (pago < total) throw new Error('Pago insuficiente'); return pago - total; }\n`;
 export const PRUEBA = `import test from 'node:test'; import assert from 'node:assert/strict'; import { cambio } from '../src/cambio.mjs';
 test('CA-001-01 cambio exacto', () => assert.equal(cambio(5000, 10000), 5000));

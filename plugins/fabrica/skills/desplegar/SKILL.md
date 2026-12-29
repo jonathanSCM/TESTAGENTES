@@ -3,6 +3,7 @@ name: desplegar
 description: Despliega un trabajo validado a staging o a producción por Coolify. Solo lo puede escribir una persona.
 argument-hint: "staging | produccion [--trabajo 003]"
 disable-model-invocation: true
+model: haiku
 allowed-tools: Bash(node .fabrica/bin/fabrica.mjs *)
 ---
 Resultado del despliegue, ya ejecutado por el usuario:

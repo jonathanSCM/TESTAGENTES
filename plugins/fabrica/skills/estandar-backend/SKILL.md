@@ -1,6 +1,6 @@
 ---
 name: estandar-backend
-description: Estándar de backend de ProShop para NestJS, Express, Prisma y PostgreSQL.
+description: Estándar de backend para NestJS, Express, Prisma y PostgreSQL.
 user-invocable: false
 ---
 # Estándar de backend

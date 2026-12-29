@@ -1,6 +1,6 @@
 ---
 name: estandar-frontend
-description: Estándar de frontend de ProShop para Next.js y React.
+description: Estándar de frontend para Next.js y React.
 user-invocable: false
 ---
 # Estándar de frontend

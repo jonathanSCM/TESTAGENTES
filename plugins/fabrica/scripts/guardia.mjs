@@ -3,7 +3,7 @@
 // Reduce errores y atajos de los agentes. La barrera definitiva es GitHub: rama protegida y aprobación humana del PR.
 import fs from 'node:fs';
 import path from 'node:path';
-import { raiz, config, trabajoActivo, estadoDe, puedeCodificar, puertaValida, huella, ramaActual, esPrueba, esEnv } from './fabrica.mjs';
+import { raiz, config, trabajoActivo, estadoDe, puedeCodificar, puertaValida, huella, ramaActual, esPrueba, esEnv, sumarUso, anotarGasto } from './fabrica.mjs';
 
 const barra = (p) => p.replace(/\\/g, '/');
 const negar = (m) => ({ d: 'deny', m }); const preguntar = (m) => ({ d: 'ask', m });
@@ -53,8 +53,10 @@ export function revisarShell(texto, ctx, nivel = 0) {
       const args = w.slice(cli + 1); const [s, s1] = args;
       if (s === 'aprobar') return negar('Las aprobaciones son solo de personas. Muéstrale al usuario qué debe leer y pídele que escriba él mismo /fabrica:aprobar.');
       if (s === 'desplegar' && /^producci/.test(s1 || '')) return negar('Solo una persona despliega a producción, escribiendo /fabrica:desplegar produccion.');
+      if (s === 'fusionar') return negar('Fusionar es decisión de una persona, escribiendo /fabrica:fusionar.');
+      if (s === 'gasto' && (/^[\d.,]+$/.test(s1 || '') || args.some((x) => x.startsWith('--limite')))) return negar('El límite de gasto lo cambia una persona con /fabrica:gasto.');
       if (s === 'revision' && ctx.rol !== 'revisor') return negar('Solo el agente revisor registra revisiones. Quien escribe el código no se aprueba a sí mismo.');
-      if (s === 'veredicto' && ctx.rol !== s1) return negar(`Solo el agente ${s1} registra ese veredicto.`);
+      if (s === 'veredicto' && ctx.rol !== (s1 === 'revision' ? 'revisor' : s1)) return negar(`Solo el agente ${s1} registra ese veredicto.`);
       if (['completar', 'reabrir'].includes(s) && ctx.rol) return negar('El coordinador completa y reabre las tareas. Termina tu trabajo y entrega tu informe.');
       if (args.includes('--desbloquear') && ctx.rol) return negar('Desbloquear una tarea es decisión de una persona.');
       continue;
@@ -68,6 +70,7 @@ export function revisarShell(texto, ctx, nivel = 0) {
         const actual = ctx.rama(); const destinos = refs.length ? refs.map((x) => (x === 'HEAD' ? actual : x)) : [actual];
         if (destinos.some((x) => prot.includes(x))) return negar('Nadie sube directo a la rama principal. Sube tu rama fabrica/... y abre un pull request.');
       }
+      if (s === 'merge' && !g.includes('--abort') && prot.includes(ctx.rama())) return negar('Fusionar a la rama principal es decisión de una persona, con /fabrica:fusionar.');
       if (s === 'commit') {
         if (g.some((x) => x === '--no-verify' || /^-[a-z]*n[a-z]*$/.test(x))) return negar('No se saltan las verificaciones del commit (--no-verify).');
         if (prot.includes(ctx.rama())) ask ||= preguntar('Este commit va directo a la rama principal.');
@@ -124,7 +127,7 @@ function finDeAgente(x, r) {
   const c = config(r); const e = estadoDe(r, id); const f = path.join(r, '.fabrica', 'trabajos', id, 'tareas.json');
   const ts = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).tareas || [] : [];
   for (const t of ts) {
-    const a = c.areas[t.area]; const y = e.tareas[t.id]; if (a?.agente !== rol || y?.estado !== 'en_progreso') continue;
+    const a = c.areas[t.area]; const y = e.tareas[t.id]; if (a?.agente !== rol || y?.estado !== 'en_progreso' || y.escalar) continue;
     const rutas = (a.rutas?.length ? a.rutas : [a.directorio]).filter((z) => fs.existsSync(path.join(r, z)));
     if (!y.evidencia?.ok || y.evidencia.huella !== huella(r, rutas)) return `${t.id} no tiene una verificación en verde sobre el código actual. Corre "node .fabrica/bin/fabrica.mjs verificar ${t.id}" y corrige lo que falle. Si no puedes resolverlo, corre "node .fabrica/bin/fabrica.mjs bloquear ${t.id} --motivo ..." y explica qué intentaste.`;
   }
@@ -135,6 +138,13 @@ function principal() {
   const modo = process.argv[2]; let x;
   try { x = JSON.parse(fs.readFileSync(0, 'utf8')); } catch { return; }
   const r = raiz(x.cwd || process.cwd()); if (!r) return; // fuera de proyectos de la fábrica no hace nada
+  if (modo === 'gasto') { // nunca frena nada: solo anota
+    try {
+      const rol = rolDe(x.agent_type); const trabajo = trabajoActivo(r) || 'sin trabajo'; const sub = x.hook_event_name === 'SubagentStop';
+      anotarGasto(r, sub ? { clave: `agente-${x.agent_id}`, rol: rol || 'otro agente', trabajo, uso: sumarUso(x.agent_transcript_path) } : { clave: `sesion-${x.session_id}`, sesion: x.session_id, rol: 'coordinador', trabajo, uso: sumarUso(x.transcript_path) });
+    } catch { /* el medidor no puede estorbar */ }
+    return;
+  }
   if (modo === 'fin') { const m = finDeAgente(x, r); if (m) console.log(JSON.stringify({ decision: 'block', reason: m })); return; }
   const rol = rolDe(x.agent_type); let v = null; const i = x.tool_input || {};
   try {

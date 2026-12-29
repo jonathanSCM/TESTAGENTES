@@ -1,6 +1,6 @@
 ---
 name: estandar-flutter
-description: Estándar de aplicaciones móviles Flutter de ProShop.
+description: Estándar de aplicaciones móviles Flutter.
 user-invocable: false
 ---
 # Estándar de Flutter

@@ -1,6 +1,6 @@
 ---
 name: estandar-seguridad
-description: Lista de seguridad de ProShop para API, web, móvil e integraciones.
+description: Lista de seguridad para API, web, móvil e integraciones.
 user-invocable: false
 ---
 # Estándar de seguridad

@@ -7,8 +7,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 const MAX_RECHAZOS = 3;
+const FALLOS_POR_INTENTO = 4;
+// Dólares por millón de tokens (diciembre de 2026): entrada, salida, escritura de caché 5 min, 1 h, lectura de caché.
+const PRECIOS = { fable: [8, 40, 10, 16, 0.2], opus: [4, 20, 5, 8, 0.2], sonnet: [2, 10, 2.5, 4, 0.1], haiku: [0.1, 0.5, 0.125, 0.2, 0.01], haiku_largo: [0.5, 2.5, 0.625, 1, 0.05] };
+const ESCALERA = ['haiku', 'sonnet', 'opus'];
+const DELICADO = /\b(pagos?|cobr\w*|dinero|precios?|stock|inventario|permisos?|roles?|sesi[oó]n|contrase\w*|login|token|migraci\w*|webhooks?|factur\w*|sald\w*|multiempresa)\b/i;
+const modoDe = (c) => (c.modo === 'completo' ? 'completo' : 'economico');
+const VEREDICTOS = { economico: ['qa', 'revision'], completo: ['qa', 'seguridad'] };
+const exigeRevision = (c, t) => modoDe(c) === 'completo' || t.riesgo !== 'bajo';
+const modeloDe = (c, t, y) => ESCALERA[(modoDe(c) === 'completo' || t.riesgo !== 'bajo' ? 1 : 0) + (y?.nivel || 0)] || null;
 const PUERTAS = { funcionalidad: ['funcional', 'tecnica'], correccion: ['tecnica'] };
 const AGENTES_AREA = ['backend', 'frontend', 'flutter', 'devops'];
 
@@ -111,7 +120,7 @@ function huellaPuerta(r, id, puerta) {
   const t = (n) => (fs.existsSync(path.join(d, n)) ? leer(path.join(d, n)) : '');
   if (puerta === 'funcional') return sha(t('especificacion.md')).slice(0, 16);
   const c = config(r);
-  if (puerta === 'tecnica') return sha([t('especificacion.md'), t('plan.md'), t('tareas.json'), JSON.stringify([c.areas, c.e2e, c.compartidas])].join('\0')).slice(0, 16);
+  if (puerta === 'tecnica') return sha([t('especificacion.md'), t('plan.md'), t('tareas.json'), JSON.stringify([c.areas, c.e2e, c.compartidas, modoDe(c)])].join('\0')).slice(0, 16);
   return huellaTodo(r, c);
 }
 export function puertaValida(r, id, e, puerta) {
@@ -181,6 +190,7 @@ function revisarPlan(r, id) {
     if (!fs.existsSync(p)) err.push('Falta plan.md');
     else if (/\[ACLARAR|<COMPLETAR/.test(leer(p))) err.push('plan.md tiene puntos sin resolver');
   }
+  const textoPlan = fs.existsSync(p) ? leer(p) : '';
   const ts = tareasDe(r, id); const ids = new Set(ts.map((t) => t.id));
   if (!ts.length) err.push('tareas.json no tiene tareas');
   if (ids.size !== ts.length) err.push('Hay ids de tarea repetidos');
@@ -190,6 +200,9 @@ function revisarPlan(r, id) {
     if (!/^T-\d{3}$/.test(t.id || '')) err.push(`${q}: el id debe ser T-001`);
     if (!t.titulo) err.push(`${q}: falta titulo`);
     if (!t.descripcion || t.descripcion.length < 40) err.push(`${q}: la descripcion debe bastar para trabajar sin preguntar`);
+    if (!['alto', 'bajo'].includes(t.riesgo)) err.push(`${q}: falta "riesgo": "alto" o "bajo"`);
+    else if (t.riesgo === 'bajo' && DELICADO.test(`${t.titulo} ${t.descripcion}`)) avisos.push(`${q}: dice riesgo bajo pero toca algo delicado ("${DELICADO.exec(`${t.titulo} ${t.descripcion}`)[0]}"). Confírmalo al aprobar.`);
+    for (const h of t.plan || []) if (!seccionPlan(textoPlan, h)) err.push(`${q}: plan.md no tiene un título que contenga "${h}"`);
     const a = c.areas?.[t.area];
     if (!a) err.push(`${q}: el área "${t.area}" no existe en .fabrica/config.json`);
     if (!Array.isArray(t.archivos) || !t.archivos.length) err.push(`${q}: falta archivos`);
@@ -199,6 +212,7 @@ function revisarPlan(r, id) {
     if (!(t.cubre || []).length && t.tipo !== 'base') err.push(`${q}: no cubre ningún criterio. Si es andamiaje, pon "tipo": "base"`);
     if ((t.cubre || []).length > 8) avisos.push(`${q}: cubre ${t.cubre.length} criterios. Conviene dividirla.`);
   }
+  if (ts.length > 8) avisos.push(`${ts.length} tareas. Cada una arranca un agente desde cero: junta las que tocan los mismos archivos.`);
   for (const k of cas) if (!cubiertos.has(k.id)) err.push(`Ninguna tarea cubre ${k.id}`);
   const color = {}; const porId = Object.fromEntries(ts.map((t) => [t.id, t]));
   const dfs = (n) => { color[n] = 1; for (const d of porId[n]?.depende_de || []) { if (color[d] === 1) return true; if (!color[d] && dfs(d)) return true; } color[n] = 2; return false; };
@@ -212,6 +226,40 @@ function revisarPlan(r, id) {
   if (c.e2e?.comando && TRIVIAL.test(c.e2e.comando)) err.push('El comando e2e no verifica nada');
   return { err, avisos, cas, ts };
 }
+
+// Devuelve la parte del plan cuyo título contiene el texto pedido, hasta el siguiente título del mismo nivel.
+function seccionPlan(t, busca) {
+  const l = t.split('\n'); const i = l.findIndex((x) => /^#{2,4}\s/.test(x) && x.toLowerCase().includes(String(busca).toLowerCase())); if (i < 0) return '';
+  const n = /^#+/.exec(l[i])[0].length; const j = l.findIndex((x, k) => k > i && /^#+\s/.test(x) && /^#+/.exec(x)[0].length <= n);
+  return l.slice(i, j < 0 ? undefined : j).join('\n').trim();
+}
+
+// ---------- gasto ----------
+export function sumarUso(archivo) {
+  const porId = new Map(); if (!archivo || !fs.existsSync(archivo)) return null;
+  for (const l of fs.readFileSync(archivo, 'utf8').split('\n')) {
+    if (!l.includes('"usage"')) continue;
+    try { const m = JSON.parse(l).message; if (m?.usage && m.id) porId.set(m.id, m); } catch { /* línea a medio escribir */ }
+  }
+  const s = { tokens: 0, salida: 0, usd: 0, modelos: {} };
+  for (const { usage: u, model = '' } of porId.values()) {
+    const cr = u.cache_read_input_tokens || 0; const cw = u.cache_creation_input_tokens || 0; const h1 = u.cache_creation?.ephemeral_1h_input_tokens || 0; const e = u.input_tokens || 0; const o = u.output_tokens || 0;
+    let fam = Object.keys(PRECIOS).find((k) => model.includes(k)); if (!fam) { if (!(e + cw + cr + o)) continue; fam = 'opus'; }
+    const p = PRECIOS[fam === 'haiku' && e + cw + cr > 100000 ? 'haiku_largo' : fam];
+    const usd = (e * p[0] + o * p[1] + (cw - h1) * p[2] + h1 * p[3] + cr * p[4]) / 1e6;
+    s.tokens += e + cw + cr + o; s.salida += o; s.usd += usd; s.modelos[fam] = (s.modelos[fam] || 0) + usd;
+  }
+  return s;
+}
+const dirGasto = (r) => path.join(r, '.fabrica', 'registro', 'gasto');
+const gastos = (r) => (fs.existsSync(dirGasto(r)) ? fs.readdirSync(dirGasto(r)).filter((x) => x.endsWith('.json')).map((x) => leerJson(path.join(dirGasto(r), x))) : []);
+export function anotarGasto(r, { clave, sesion, rol, trabajo, uso }) {
+  if (!uso || !uso.tokens) return;
+  if (sesion) for (const g of gastos(r)) if (g.sesion === sesion && g.trabajo !== trabajo) { uso.usd -= g.usd; uso.tokens -= g.tokens; } // la misma conversación pudo servir a otro trabajo
+  escribirJson(path.join(dirGasto(r), `${`${clave}-${trabajo}`.replace(/[^\w-]/g, '_')}.json`), { sesion, rol, trabajo, tokens: Math.max(0, uso.tokens), usd: Math.max(0, uso.usd), modelos: uso.modelos, fecha: ahora() });
+}
+const gastoDe = (r, id) => gastos(r).filter((g) => g.trabajo === id).reduce((a, g) => a + g.usd, 0);
+const topeDe = (r) => Number(config(r).limite_usd) || 0;
 
 // ---------- pruebas y trazabilidad ----------
 const ES_PRUEBA = /(\.(spec|test|e2e-spec|cy)\.[cm]?[jt]sx?$)|(_test\.(dart|py|go)$)|((^|\/)test_[^/]+\.py$)|((^|\/)(e2e|integration_test)\/.+\.(ts|js|tsx|dart|py)$)/;
@@ -237,7 +285,7 @@ function correr(r, dir, nombre, comando, registro) {
   fs.appendFileSync(registro, `\n===== ${nombre}: ${comando} (código ${x.status}) =====\n${salida}`);
   const ok = x.status === 0; const seg = Math.round((Date.now() - t0) / 100) / 10;
   console.log(`${ok ? 'OK   ' : 'FALLA'} ${nombre} (${seg}s): ${comando}`);
-  if (!ok) console.log(salida.trim().split('\n').slice(-60).join('\n'));
+  if (!ok) console.log(salida.trim().split('\n').slice(-40).map((l) => l.slice(0, 300)).join('\n'));
   return { nombre, comando, ok, segundos: seg };
 }
 function nuevoRegistro(r, n) {
@@ -354,8 +402,8 @@ const cmd = {
       escribirJson(f, {
         proyecto: path.basename(r), rama_base: /^fabrica\//.test(base) ? 'main' : base, ramas_protegidas: ['main', 'master', 'production'],
         aprobadores: { funcional: [], tecnica: [], produccion: [] }, areas: detectar(r), compartidas: [],
-        e2e: { comando: '', rutas: [] }, proshop: { proyecto: '', sincronizar: false },
-        despliegue: { staging: { webhook_env: 'COOLIFY_WEBHOOK_STAGING', token_env: 'COOLIFY_TOKEN', salud: '' }, produccion: { webhook_env: 'COOLIFY_WEBHOOK_PRODUCCION', token_env: 'COOLIFY_TOKEN', salud: '' } },
+        modo: 'economico', limite_usd: 10, e2e: { comando: '', rutas: [] },
+        despliegue: { staging: { webhook_env: 'DESPLIEGUE_STAGING', token_env: 'DESPLIEGUE_TOKEN', salud: '' }, produccion: { webhook_env: 'DESPLIEGUE_PRODUCCION', token_env: 'DESPLIEGUE_TOKEN', salud: '' } },
       });
       hecho.push('.fabrica/config.json');
     }
@@ -364,15 +412,15 @@ const cmd = {
     for (const n of ['especificacion.md', 'correccion.md', 'plan.md']) poner(`.fabrica/bin/plantillas/${n}`, plantilla(n), true);
     poner('.fabrica/principios.md', plantilla('principios.md'));
     poner('.fabrica/.gitignore', 'registro/\n.candado\n*.tmp\n');
-    poner('.github/workflows/fabrica.yml', plantilla('ci.yml'));
-    if (o['con-github']) poner('.github/workflows/fabrica-claude.yml', plantilla('claude.yml'));
+    if (o['con-github']) poner('.github/workflows/fabrica.yml', plantilla('ci.yml'));
     const cl = path.join(r, 'CLAUDE.md'); const t = fs.existsSync(cl) ? leer(cl) : '';
     if (!t.includes('<!-- fabrica -->')) { fs.writeFileSync(cl, `${t}${t ? '\n' : ''}${plantilla('CLAUDE.md')}`); hecho.push('CLAUDE.md'); }
     const sf = path.join(r, '.claude', 'settings.json'); const s = fs.existsSync(sf) ? leerJson(sf) : {}; const previo = JSON.stringify(s);
     s.permissions ||= {}; s.permissions.allow = [...new Set([...(s.permissions.allow || []), 'Bash(node .fabrica/bin/fabrica.mjs *)'])];
     s.permissions.deny = [...new Set([...(s.permissions.deny || []), 'Read(./.env)', 'Read(./**/.env)'])];
-    s.extraKnownMarketplaces = { ...s.extraKnownMarketplaces, proshop: { source: { source: 'github', repo: 'jonathanSCM/TESTAGENTES' } } };
-    s.enabledPlugins = { ...s.enabledPlugins, 'fabrica@proshop': true };
+    s.extraKnownMarketplaces = { ...s.extraKnownMarketplaces, agentes: { source: { source: 'github', repo: 'jonathanSCM/TESTAGENTES' } } };
+    s.enabledPlugins = { ...s.enabledPlugins, 'fabrica@agentes': true };
+    s.env = { BASH_MAX_OUTPUT_LENGTH: '12000', ...s.env }; // las salidas largas se pagan en cada turno siguiente
     if (JSON.stringify(s) !== previo) { escribirJson(sf, s); hecho.push('.claude/settings.json'); }
     const gi = path.join(r, '.gitignore'); const g = fs.existsSync(gi) ? leer(gi) : ''; const lineas = g.split('\n').map((x) => x.trim());
     const faltan = ['node_modules/', '.env', '.env.*', '!.env.example', '!.env.test'].filter((x) => !lineas.includes(x) && !lineas.includes(x.replace(/\/$/, '')));
@@ -427,21 +475,23 @@ const cmd = {
       // Una tarea por área a la vez, y nunca dos áreas que compartan carpetas.
       const choca = [...ocupadas].some((n) => rutasDe(c.areas[n]).some((a) => rutasDe(c.areas[t.area]).some((b) => a === '.' || b === '.' || `${a}/`.startsWith(`${b}/`) || `${b}/`.startsWith(`${a}/`))));
       if (choca) continue;
-      ocupadas.add(t.area); lote.push({ ...t, agente: `fabrica:${c.areas[t.area].agente}` });
+      ocupadas.add(t.area); lote.push({ id: t.id, titulo: t.titulo, riesgo: t.riesgo, agente: `fabrica:${c.areas[t.area].agente}`, modelo: modeloDe(c, t, e.tareas[t.id]), revision: exigeRevision(c, t) });
     }
     const por = (s) => ts.filter((t) => est(t.id) === s).map((t) => t.id);
-    console.log(JSON.stringify({ trabajo: id, listas: lote, en_progreso: por('en_progreso'), bloqueadas: por('bloqueada'), completas: por('completa').length, total: ts.length }, null, 2));
+    console.log(JSON.stringify({ trabajo: id, modo: modoDe(c), gasto_usd: Number(gastoDe(r, id).toFixed(2)), limite_usd: topeDe(r), listas: lote, en_progreso: ts.filter((t) => est(t.id) === 'en_progreso').map((t) => ({ id: t.id, agente: `fabrica:${c.areas[t.area].agente}`, modelo: modeloDe(c, t, e.tareas[t.id]), revision: exigeRevision(c, t), verificada: !!e.tareas[t.id].evidencia?.ok })), bloqueadas: por('bloqueada'), completas: por('completa').length, total: ts.length }, null, 2));
   },
   empezar(o, r) {
     const { id, t } = tareaPedida(r, o); const e = estadoDe(r, id); exigirPuertas(r, id, e);
+    const g = gastoDe(r, id); const tope = topeDe(r); if (tope && g >= tope) falla(`Se alcanzó el límite de gasto de este trabajo: US$ ${g.toFixed(2)} de ${tope}. Una persona decide si sigue, con /fabrica:gasto ${Math.ceil(tope * 1.5)}`);
     for (const d of t.depende_de || []) if (e.tareas[d]?.estado !== 'completa') falla(`${t.id} depende de ${d}, que no está completa`);
     mutar(r, id, (x) => {
       const y = (x.tareas[t.id] ||= { rechazos: 0 }); if (y.estado === 'completa') falla(`${t.id} ya está completa`);
       if (y.estado === 'bloqueada' && !o.desbloquear) falla(`${t.id} está bloqueada: ${y.motivo}. Una persona debe decidir; luego usa --desbloquear`);
-      if (o.desbloquear) y.rechazos = 0;
+      if (o.desbloquear) { y.rechazos = 0; y.fallos = 0; y.nivel = Math.min(y.nivel || 0, 1); }
+      delete y.escalar;
       y.estado = 'en_progreso'; y.inicio ||= ahora(); delete y.motivo;
     });
-    console.log(`${t.id} en progreso.`);
+    const c = config(r); console.log(`${t.id} en progreso. Agente: fabrica:${c.areas[t.area].agente}. Modelo: ${modeloDe(c, t, estadoDe(r, id).tareas[t.id]) || 'opus'}.`);
   },
   verificar(o, r) {
     const c = config(r);
@@ -449,8 +499,14 @@ const cmd = {
     const { id, t } = tareaPedida(r, o); const e = estadoDe(r, id); exigirPuertas(r, id, e);
     if (e.tareas[t.id]?.estado !== 'en_progreso') falla(`${t.id} no está en progreso. Usa: empezar ${t.id}`);
     const ev = verificarArea(r, c, t.area, t.cubre || []);
-    mutar(r, id, (x) => { x.tareas[t.id].evidencia = ev; });
-    console.log(ev.ok ? `EVIDENCIA GUARDADA: ${t.id} verificada (${ev.huella}). Falta la revisión.` : `${t.id} NO pasa la verificación. Registro completo: ${ev.registro}`);
+    const s = mutar(r, id, (x) => {
+      const y = x.tareas[t.id]; y.evidencia = ev; if (ev.ok) return '';
+      y.fallos = (y.fallos || 0) + 1; if (y.fallos % FALLOS_POR_INTENTO) return '';
+      y.nivel = (y.nivel || 0) + 1; const m = modeloDe(c, t, y); y.escalar = true; // insistir con el mismo modelo solo gasta
+      if (!m) { y.estado = 'bloqueada'; y.motivo = `${y.fallos} verificaciones fallidas, incluso con el modelo más fuerte`; return 'DETENTE: la tarea queda bloqueada y decide una persona. Entrega tu informe.'; }
+      return `DETENTE: ${y.fallos} fallos. Entrega ahora tu informe con lo que intentaste y tu hipótesis; seguirá el modelo ${m}.`;
+    });
+    console.log(ev.ok ? `EVIDENCIA GUARDADA: ${t.id} verificada (${ev.huella}). ${exigeRevision(c, t) ? 'Falta la revisión.' : 'Riesgo bajo: se revisa junto con todo al final.'}` : `${t.id} NO pasa la verificación. Registro completo: ${ev.registro}${s ? `\n${s}` : ''}`);
     return ev.ok ? 0 : 1;
   },
   revision(o, r) {
@@ -462,7 +518,7 @@ const cmd = {
     if (!y.evidencia?.ok || y.evidencia.huella !== h) falla(`${t.id} no tiene una verificación vigente en verde. Primero: verificar ${t.id}`);
     const b = mutar(r, id, (x) => {
       const z = x.tareas[t.id]; z.revision = { veredicto: v, huella: h, fecha: ahora(), informe };
-      if (v === 'rechazada') { z.rechazos = (z.rechazos || 0) + 1; if (z.rechazos >= MAX_RECHAZOS) { z.estado = 'bloqueada'; z.motivo = `rechazada ${MAX_RECHAZOS} veces por el revisor`; return true; } }
+      if (v === 'rechazada') { z.rechazos = (z.rechazos || 0) + 1; if (modeloDe(c, t, z) === 'haiku') z.nivel = (z.nivel || 0) + 1; if (z.rechazos >= MAX_RECHAZOS) { z.estado = 'bloqueada'; z.motivo = `rechazada ${MAX_RECHAZOS} veces por el revisor`; return true; } }
       return false;
     });
     console.log(b ? `${t.id} BLOQUEADA: ${MAX_RECHAZOS} rechazos. Tiene que decidir una persona.` : `Revisión de ${t.id}: ${v}.`);
@@ -473,7 +529,7 @@ const cmd = {
     if (y?.estado !== 'en_progreso') falla(`${t.id} no está en progreso`);
     if (!y.evidencia?.ok) falla(`${t.id} no tiene verificación en verde`);
     if (y.evidencia.huella !== h) falla(`El código de ${t.id} cambió después de verificarse. Vuelve a verificar y a revisar.`);
-    if (y.revision?.veredicto !== 'aprobada' || y.revision.huella !== h) falla(`${t.id} no tiene la aprobación del revisor sobre este código`);
+    if (exigeRevision(c, t) && (y.revision?.veredicto !== 'aprobada' || y.revision.huella !== h)) falla(`${t.id} no tiene la aprobación del revisor sobre este código`);
     mutar(r, id, (x) => { x.tareas[t.id].estado = 'completa'; x.tareas[t.id].fin = ahora(); });
     const extra = ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'pnpm-workspace.yaml', '.gitignore', ...(c.compartidas || []), ...(t.archivos || []).filter((x) => !/[*?]/.test(x))];
     const k = guardarCommit(r, [...new Set([...rutas, ...extra, carpeta(id)])], `feat(${t.area}): ${t.titulo} [${t.id}]\n\nTrabajo: ${id}\nCriterios: ${(t.cubre || []).join(', ') || 'andamiaje'}`);
@@ -509,12 +565,12 @@ const cmd = {
     problemas.push(...escanear(r));
     const h = huellaTodo(r, c); if (h !== antes) problemas.push('la validación modificó archivos del código; revisa .gitignore y repite');
     mutar(r, id, (y) => { y.validacion = { ok: !problemas.length, huella: h, fecha: ahora(), problemas }; });
-    console.log(problemas.length ? `NO VALIDADO:\n- ${problemas.join('\n- ')}` : `VALIDACIÓN AUTOMÁTICA EN VERDE (${h}). Faltan los veredictos de QA y seguridad sobre este código.`);
+    console.log(problemas.length ? `NO VALIDADO:\n- ${problemas.join('\n- ')}` : `VALIDACIÓN AUTOMÁTICA EN VERDE (${h}). Faltan los veredictos sobre este código: ${VEREDICTOS[modoDe(c)].join(' y ')}.`);
     return problemas.length ? 1 : 0;
   },
   veredicto(o, r) {
     const id = exigirTrabajo(r, o); const [quien, v] = o._; const e = estadoDe(r, id); const h = huellaTodo(r, config(r));
-    if (!['qa', 'seguridad'].includes(quien) || !['aprobado', 'rechazado'].includes(v)) falla('Uso: veredicto qa|seguridad aprobado|rechazado --informe "..."');
+    if (!['qa', 'seguridad', 'revision'].includes(quien) || !['aprobado', 'rechazado'].includes(v)) falla('Uso: veredicto qa|revision|seguridad aprobado|rechazado --informe "..."');
     const informe = String(o.informe || ''); if (informe.length < 40) falla('Falta --informe con evidencia (mínimo 40 caracteres)');
     if (v === 'aprobado' && (!e.validacion?.ok || e.validacion.huella !== h)) falla('No hay una validación automática vigente en verde. Primero: validar');
     mutar(r, id, (x) => { x.veredictos[quien] = { veredicto: v, huella: h, fecha: ahora(), informe }; });
@@ -540,12 +596,42 @@ const cmd = {
     console.log(problemas.length ? `\nNO SE PUEDE FUSIONAR:\n- ${problemas.join('\n- ')}` : '\nTodo en orden para fusionar.');
     return problemas.length ? 1 : 0;
   },
+  ficha(o, r) { // solo lo que hace falta para una tarea: leer los documentos enteros cuesta varias veces más
+    const { id, t } = tareaPedida(r, o); const d = dirTrabajo(r, id); const spec = leer(path.join(d, 'especificacion.md')); const s = secciones(spec);
+    const p = path.join(d, 'plan.md'); const plan = fs.existsSync(p) ? leer(p) : ''; const c = config(r); const a = c.areas[t.area]; const y = estadoDe(r, id).tareas[t.id];
+    const pr = path.join(r, '.fabrica', 'principios.md'); const cas = criterios(spec).filter((x) => (t.cubre || []).includes(x.id));
+    const partes = [`# ${t.id}: ${t.titulo}`, `Área ${t.area} en ${rutasDe(a).join(', ')}. Riesgo ${t.riesgo}. Archivos previstos: ${t.archivos.join(', ')}`, t.descripcion, `## Listo cuando\n${t.listo_cuando.map((x) => `- ${x}`).join('\n')}`,
+      cas.length && `## Criterios que debes probar\n${cas.map((x) => `- ${x.id}: ${x.texto}`).join('\n')}`,
+      ...['datos y reglas de negocio', 'textos, estados vacíos y errores', 'problema', 'causa raíz'].filter((k) => s[k]?.trim()).map((k) => `## ${k}\n${s[k].trim()}`),
+      ...(t.plan?.length ? t.plan : ['Modelo de datos', 'Contratos']).map((h) => seccionPlan(plan, h)),
+      fs.existsSync(pr) && leer(pr).split('\n').filter((l) => /^\d+\./.test(l)).join('\n'),
+      y?.revision?.veredicto === 'rechazada' && `## Rechazo que debes corregir\n${y.revision.informe}`, y?.motivo_reapertura && `## Defecto encontrado\n${y.motivo_reapertura}`];
+    console.log(partes.filter(Boolean).join('\n\n'));
+  },
+  gasto(o, r) {
+    const n = Number(String(o.limite ?? o._[0] ?? '').replace(',', '.'));
+    if (n > 0) { const c = config(r); c.limite_usd = n; escribirJson(path.join(r, '.fabrica', 'config.json'), c); console.log(`Límite por trabajo: US$ ${n}.`); }
+    const id = trabajoActivo(r, o.trabajo); const l = gastos(r).filter((g) => !id || g.trabajo === id); if (!l.length) { console.log('Todavía no hay gasto registrado.'); return; }
+    const por = {}; for (const g of l) { const k = id ? g.rol : g.trabajo; const x = (por[k] ||= { veces: 0, tokens: 0, usd: 0, m: new Set() }); x.veces++; x.tokens += g.tokens; x.usd += g.usd; Object.keys(g.modelos || {}).forEach((z) => x.m.add(z)); }
+    console.log(`| ${id ? 'Agente' : 'Trabajo'} | Veces | Modelo | Tokens | US$ equivalentes |\n|---|---|---|---|---|`);
+    for (const [k, x] of Object.entries(por).sort((a, b) => b[1].usd - a[1].usd)) console.log(`| ${k} | ${x.veces} | ${[...x.m].join(', ')} | ${Math.round(x.tokens / 1000)}k | ${x.usd.toFixed(2)} |`);
+    const total = l.reduce((a, g) => a + g.usd, 0); console.log(`Total: US$ ${total.toFixed(2)}${id && topeDe(r) ? ` de ${topeDe(r)}` : ''}. Es el valor a precio de API; con una suscripción no se cobra aparte, sirve para comparar.`);
+  },
+  fusionar(o, r) {
+    const id = exigirTrabajo(r, o); const e = estadoDe(r, id); const v = validado(r, id, e); if (!v.ok) falla(v.motivo);
+    if (ramaActual(r) !== e.rama) falla(`Cambia primero a ${e.rama}`);
+    guardarCommit(r, [carpeta(id), 'docs', '.fabrica/proyecto.md', '.fabrica/config.json'], `docs(${id}): cierre del trabajo`);
+    if ((git(r, ['status', '--porcelain']) || '').trim()) falla('Hay cambios sin guardar. Revísalos antes de fusionar.');
+    git(r, ['checkout', e.base]);
+    if (git(r, ['merge', '--no-ff', '-m', `Fusiona ${id}: ${e.titulo}`, e.rama], { ok: true }) === null) { git(r, ['merge', '--abort'], { ok: true }); git(r, ['checkout', e.rama]); falla(`Hay conflictos con ${e.base}. No se cambió nada. Pide actualizar la rama con ${e.base} y validar otra vez.`); }
+    console.log(`FUSIONADO: ${id} ya está en ${e.base}, en esta computadora. No se subió nada.`);
+  },
   async desplegar(o, r) {
     const destino = (o._[0] || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (!['staging', 'produccion'].includes(destino)) falla('Uso: desplegar staging|produccion [--trabajo NNN]');
     const id = exigirTrabajo(r, o); const e = estadoDe(r, id); const d = config(r).despliegue?.[destino] || {};
     const v = validado(r, id, e); if (!v.ok) falla(v.motivo);
     if (destino === 'produccion') { const p = puertaValida(r, id, e, 'produccion'); if (!p.ok) falla(`Aprobación de producción: ${p.motivo}. Una persona debe escribir /fabrica:aprobar produccion`); }
-    const url = process.env[d.webhook_env || '']; if (!url) falla(`Falta la variable de entorno ${d.webhook_env || 'webhook_env (config)'} con el webhook de despliegue de Coolify`);
+    const url = process.env[d.webhook_env || '']; if (!url) falla(`Falta la variable de entorno ${d.webhook_env || 'webhook_env (config)'} con el webhook de despliegue`);
     if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)) falla('El webhook debe usar https');
     const tk = process.env[d.token_env || ''];
     const x = await fetch(url, { headers: tk ? { Authorization: `Bearer ${tk}` } : {}, signal: AbortSignal.timeout(60000) });
@@ -587,7 +673,7 @@ function validado(r, id, e) {
   const h = huellaTodo(r, config(r));
   if (!e.validacion?.ok) return { ok: false, motivo: 'La validación final no está en verde' };
   if (e.validacion.huella !== h) return { ok: false, motivo: 'El código cambió después de la validación final. Corre /fabrica:entregar otra vez' };
-  for (const q of ['qa', 'seguridad']) if (e.veredictos[q]?.veredicto !== 'aprobado' || e.veredictos[q].huella !== h) return { ok: false, motivo: `Falta el veredicto aprobado de ${q} sobre este código` };
+  for (const q of VEREDICTOS[modoDe(config(r))]) if (e.veredictos[q]?.veredicto !== 'aprobado' || e.veredictos[q].huella !== h) return { ok: false, motivo: `Falta el veredicto aprobado de ${q} sobre este código` };
   return { ok: true };
 }
 function fase(r, id, e) {
@@ -599,7 +685,7 @@ function siguientePaso(r, id) {
   const e = estadoDe(r, id); const f = fase(r, id, e);
   if (f === 'espera aprobación funcional') return `Siguiente: ${revisarSpec(r, id).err.length ? 'terminar la especificación con /fabrica:especificar' : 'una persona lee especificacion.md y escribe /fabrica:aprobar funcional'}`;
   if (f === 'espera aprobación tecnica') return `Siguiente: ${revisarPlan(r, id).err.length ? 'preparar el plan con /fabrica:planificar' : 'una persona lee plan.md y tareas.json y escribe /fabrica:aprobar tecnica'}`;
-  return `Siguiente: ${f === 'en construcción' ? '/fabrica:construir' : f === 'falta validar' ? '/fabrica:entregar' : 'revisar y fusionar el pull request en GitHub'}`;
+  return `Siguiente: ${f === 'en construcción' ? '/fabrica:construir' : f === 'falta validar' ? '/fabrica:entregar' : 'una persona prueba el sistema y escribe /fabrica:fusionar'}`;
 }
 
 function opciones(argv) {

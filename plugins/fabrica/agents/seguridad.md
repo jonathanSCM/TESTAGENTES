@@ -2,8 +2,8 @@
 name: seguridad
 description: Busca vulnerabilidades explotables en los cambios antes de entregar. No modifica nada. Usar en /fabrica:entregar.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
-model: opus
-effort: high
+model: sonnet
+maxTurns: 50
 color: pink
 skills:
   - fabrica:estandar-seguridad

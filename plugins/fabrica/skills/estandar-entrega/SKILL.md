@@ -1,6 +1,6 @@
 ---
 name: estandar-entrega
-description: Estándar de contenedores, CI y despliegue en Coolify de ProShop.
+description: Estándar de contenedores, CI y despliegue en Coolify.
 user-invocable: false
 ---
 # Estándar de entrega

@@ -8,7 +8,7 @@ const r = raiz();
 if (r) {
   const motor = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fabrica.mjs');
   const x = spawnSync(process.execPath, [motor, 'estado', '--breve'], { cwd: r, encoding: 'utf8' });
-  console.log(`[Fábrica ProShop] ${(x.stdout || '').trim()}`);
+  console.log(`[Fábrica] ${(x.stdout || '').trim()}`);
   const copia = path.join(r, '.fabrica', 'bin', 'fabrica.mjs');
   if (!fs.existsSync(copia) || !fs.readFileSync(copia, 'utf8').includes(`VERSION = '${VERSION}'`)) console.log('El motor de este proyecto es de otra versión. Sugiere al usuario /fabrica:iniciar para actualizarlo.');
 }

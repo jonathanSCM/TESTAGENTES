@@ -3,6 +3,7 @@ name: aprobar
 description: Registra la aprobación de una persona. Solo la puede escribir una persona.
 argument-hint: "funcional | tecnica | produccion [--por \"Nombre\"] [--nota \"...\"]"
 disable-model-invocation: true
+model: haiku
 allowed-tools: Bash(node .fabrica/bin/fabrica.mjs *)
 ---
 Resultado de la aprobación, ya ejecutada por el usuario:

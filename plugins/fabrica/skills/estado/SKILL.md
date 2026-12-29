@@ -1,6 +1,7 @@
 ---
 name: estado
 description: Muestra en qué va el trabajo, qué falta y cuál es el siguiente paso.
+model: haiku
 argument-hint: "[--trabajo 003]"
 allowed-tools: Bash(node .fabrica/bin/fabrica.mjs *)
 ---

@@ -19,7 +19,7 @@ test('recorrido completo: de la instalación a CI en verde', () => {
   poner(d, 'api/test/cambio.test.mjs', PRUEBA); si(f(d, 'verificar', 'T-001'), /EVIDENCIA GUARDADA/);
   no(f(d, 'completar', 'T-001'), /aprobación del revisor/); si(f(d, 'revision', 'T-001', 'aprobada', '--informe', LARGO)); si(f(d, 'completar', 'T-001'), /commit/);
   no(f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO), /Primero: validar/); si(f(d, 'validar'), /EN VERDE/); no(f(d, 'ci'), /veredicto aprobado de qa/);
-  si(f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO)); si(f(d, 'veredicto', 'seguridad', 'aprobado', '--informe', LARGO));
+  si(f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO)); si(f(d, 'veredicto', 'revision', 'aprobado', '--informe', LARGO));
   si(f(d, 'estado'), /validado/); si(f(d, 'trazabilidad'), /cambio\.test\.mjs/); si(f(d, 'ci', '--ejecutar'), /Todo en orden/);
 });
 test('cambiar la especificación después de aprobarla anula la aprobación', () => {
@@ -45,7 +45,7 @@ test('tres rechazos bloquean la tarea', () => {
   for (let i = 0; i < 3; i++) si(f(d, 'revision', 'T-001', 'rechazada', '--informe', LARGO)); si(f(d, 'estado'), /bloqueada/); no(f(d, 'empezar', 'T-001'), /persona/); si(f(d, 'empezar', 'T-001', '--desbloquear'));
 });
 test('cambiar código después de validar obliga a validar otra vez; reabrir funciona', () => {
-  const d = construido(); f(d, 'validar'); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); f(d, 'veredicto', 'seguridad', 'aprobado', '--informe', LARGO); si(f(d, 'ci'));
+  const d = construido(); f(d, 'validar'); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); f(d, 'veredicto', 'revision', 'aprobado', '--informe', LARGO); si(f(d, 'ci'));
   poner(d, 'api/src/cambio.mjs', CODIGO + '\n'); no(f(d, 'ci'), /cambió después de la validación/); si(f(d, 'reabrir', 'T-001', '--motivo', 'QA: falta caso')); no(f(d, 'validar'), /Faltan tareas/);
 });
 test('detecta secretos y no confunde ejemplos locales', () => {
@@ -58,8 +58,8 @@ test('el plan rechaza ciclos, criterios sin tarea y áreas inexistentes', () => 
   const x = f(d, 'validar-plan'); no(x, /ciclo/); assert.match(x.t, /Ninguna tarea cubre CA-001-02/); assert.match(x.t, /"nada" no existe/);
 });
 test('solo aprueba quien está en la lista', () => {
-  const d = proyecto(); f(d, 'iniciar'); const p = path.join(d, '.fabrica/config.json'); const c = JSON.parse(fs.readFileSync(p)); c.aprobadores.funcional = ['ivan@proshop.test']; poner(d, '.fabrica/config.json', c);
-  f(d, 'nuevo', 'caja', '--titulo', 'Caja'); poner(d, `${T}/especificacion.md`, SPEC); no(f(d, 'aprobar', 'funcional'), /no puede aprobar/); sh(d, 'git', ['config', 'user.email', 'Ivan@proshop.test']); si(f(d, 'aprobar', 'funcional'));
+  const d = proyecto(); f(d, 'iniciar'); const p = path.join(d, '.fabrica/config.json'); const c = JSON.parse(fs.readFileSync(p)); c.aprobadores.funcional = ['dos@ejemplo.test']; poner(d, '.fabrica/config.json', c);
+  f(d, 'nuevo', 'caja', '--titulo', 'Caja'); poner(d, `${T}/especificacion.md`, SPEC); no(f(d, 'aprobar', 'funcional'), /no puede aprobar/); sh(d, 'git', ['config', 'user.email', 'Dos@ejemplo.test']); si(f(d, 'aprobar', 'funcional'));
 });
 test('áreas distintas avanzan en paralelo; la misma área no', () => {
   const d = aprobado(); const c = JSON.parse(fs.readFileSync(path.join(d, '.fabrica/config.json'))); c.areas.web = { ...c.areas.api, directorio: 'web', rutas: ['web'], agente: 'frontend' }; poner(d, '.fabrica/config.json', c);
@@ -78,9 +78,45 @@ test('una corrección necesita una sola aprobación', () => {
 test('producción exige validación y aprobación, y comprueba la salud', async () => {
   const d = construido(); const golpes = []; const s = http.createServer((q, r) => { golpes.push([q.url, q.headers.authorization]); r.end('ok'); }); await new Promise((z) => s.listen(0, z)); const u = `http://127.0.0.1:${s.address().port}`;
   const c = JSON.parse(fs.readFileSync(path.join(d, '.fabrica/config.json'))); c.despliegue.produccion.salud = `${u}/health`; poner(d, '.fabrica/config.json', c);
-  const lanzar = () => new Promise((z) => { let t = ''; const p = spawn(process.execPath, [MOTOR, 'desplegar', 'produccion', '--espera', '5'], { cwd: d, env: { ...process.env, COOLIFY_WEBHOOK_PRODUCCION: `${u}/deploy`, COOLIFY_TOKEN: 'abc' } }); p.stdout.on('data', (x) => { t += x; }); p.on('close', (k) => z({ ok: k === 0, t })); });
-  no(await lanzar(), /validación final/); f(d, 'validar'); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); f(d, 'veredicto', 'seguridad', 'aprobado', '--informe', LARGO); no(await lanzar(), /Aprobación de producción/); assert.equal(golpes.length, 0);
+  const lanzar = () => new Promise((z) => { let t = ''; const p = spawn(process.execPath, [MOTOR, 'desplegar', 'produccion', '--espera', '5'], { cwd: d, env: { ...process.env, DESPLIEGUE_PRODUCCION: `${u}/deploy`, DESPLIEGUE_TOKEN: 'abc' } }); p.stdout.on('data', (x) => { t += x; }); p.on('close', (k) => z({ ok: k === 0, t })); });
+  no(await lanzar(), /validación final/); f(d, 'validar'); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); f(d, 'veredicto', 'revision', 'aprobado', '--informe', LARGO); no(await lanzar(), /Aprobación de producción/); assert.equal(golpes.length, 0);
   si(f(d, 'aprobar', 'produccion')); si(await lanzar(), /no confirma/); assert.deepEqual(golpes[0], ['/deploy', 'Bearer abc']); s.close();
 });
 test('proyecto vacío: instala y crea la base', () => { const d = proyecto(); fs.rmSync(path.join(d, 'api'), { recursive: true }); si(f(d, 'iniciar'), /Sin código todavía/); si(f(d, 'nuevo', 'x', '--titulo', 'X')); });
 test('respeta la configuración existente de Claude', () => { const d = proyecto(); poner(d, '.claude/settings.json', { permissions: { allow: ['Bash(ls)'] }, model: 'opus' }); poner(d, 'CLAUDE.md', '# Mío\n'); f(d, 'iniciar'); const s = JSON.parse(fs.readFileSync(path.join(d, '.claude/settings.json'))); assert.equal(s.model, 'opus'); assert.ok(s.permissions.allow.includes('Bash(ls)')); assert.match(fs.readFileSync(path.join(d, 'CLAUDE.md'), 'utf8'), /^# Mío/); });
+
+const conf = (d, fn) => { const p = path.join(d, '.fabrica/config.json'); const c = JSON.parse(fs.readFileSync(p)); fn(c); poner(d, '.fabrica/config.json', c); };
+const bajo = () => { const d = aprobado(); poner(d, `${T}/tareas.json`, { tareas: [{ ...TAREAS.tareas[0], riesgo: 'bajo' }] }); si(f(d, 'aprobar', 'tecnica')); return d; };
+test('ahorro: riesgo bajo usa haiku y no paga revisión propia; alto usa sonnet y sí', () => {
+  let x = JSON.parse(f(aprobado(), 'siguientes').t).listas[0]; assert.deepEqual([x.modelo, x.revision], ['sonnet', true]);
+  const d = bajo(); x = JSON.parse(f(d, 'siguientes').t).listas[0]; assert.deepEqual([x.modelo, x.revision], ['haiku', false]);
+  f(d, 'empezar', 'T-001'); poner(d, 'api/src/cambio.mjs', CODIGO); poner(d, 'api/test/cambio.test.mjs', PRUEBA); si(f(d, 'verificar', 'T-001'), /se revisa junto con todo al final/); si(f(d, 'completar', 'T-001'), /commit/);
+  si(f(d, 'validar')); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); no(f(d, 'ci'), /veredicto aprobado de revision/); f(d, 'veredicto', 'revision', 'aprobado', '--informe', LARGO); si(f(d, 'ci'));
+});
+test('ahorro: tras 4 fallos sube de modelo, y al agotar los modelos se detiene', () => {
+  const d = bajo(); poner(d, 'api/src/cambio.mjs', CODIGO); const falla4 = () => { let x; for (let i = 0; i < 4; i++) x = f(d, 'verificar', 'T-001'); return x; };
+  si(f(d, 'empezar', 'T-001'), /haiku/); no(falla4(), /DETENTE[\s\S]*sonnet/); si(f(d, 'empezar', 'T-001'), /sonnet/); no(falla4(), /opus/); si(f(d, 'empezar', 'T-001'), /opus/); no(falla4(), /bloqueada/); no(f(d, 'empezar', 'T-001'), /persona/);
+});
+test('un rechazo sube de haiku a sonnet y llega en la ficha', () => { const d = bajo(); f(d, 'empezar', 'T-001'); poner(d, 'api/src/cambio.mjs', CODIGO); poner(d, 'api/test/cambio.test.mjs', PRUEBA); f(d, 'verificar', 'T-001'); si(f(d, 'revision', 'T-001', 'rechazada', '--informe', LARGO)); si(f(d, 'empezar', 'T-001'), /sonnet/); si(f(d, 'ficha', 'T-001'), /Rechazo que debes corregir/); });
+test('avisa si algo delicado se marca como riesgo bajo, y exige declarar el riesgo', () => { const d = aprobado(); const t = TAREAS.tareas[0]; poner(d, `${T}/tareas.json`, { tareas: [{ ...t, riesgo: 'bajo', titulo: 'Registrar pago' }] }); si(f(d, 'validar-plan'), /AVISO .*delicado/); poner(d, `${T}/tareas.json`, { tareas: [{ ...t, riesgo: undefined }] }); no(f(d, 'validar-plan'), /falta "riesgo"/); });
+test('modo completo: revisión de todo y seguridad aparte; cambiar de modo exige aprobar', () => { const d = bajo(); conf(d, (c) => { c.modo = 'completo'; }); no(f(d, 'siguientes'), /cambió/); si(f(d, 'aprobar', 'tecnica')); const x = JSON.parse(f(d, 'siguientes').t).listas[0]; assert.deepEqual([x.modelo, x.revision], ['sonnet', true]); });
+test('la ficha trae solo lo de la tarea', () => {
+  const d = aprobado(); poner(d, `${T}/plan.md`, '# Plan\n## Contratos\n### POST /cambio\nentrada total\n### GET /otro\nno hace falta\n'); poner(d, `${T}/tareas.json`, { tareas: [{ ...TAREAS.tareas[0], cubre: ['CA-001-01', 'CA-001-02'], plan: ['POST /cambio'] }] });
+  const x = f(d, 'ficha', 'T-001'); si(x, /CA-001-01/); assert.match(x.t, /entrada total/); assert.doesNotMatch(x.t, /no hace falta/); assert.match(x.t, /El servidor decide/);
+  poner(d, `${T}/tareas.json`, { tareas: [{ ...TAREAS.tareas[0], plan: ['No existe'] }] }); no(f(d, 'validar-plan'), /no tiene un título/);
+});
+test('mide el gasto, no lo cuenta dos veces y frena al llegar al límite', async () => {
+  const { sumarUso } = await import('../plugins/fabrica/scripts/fabrica.mjs'); const G = path.join(path.dirname(MOTOR), 'guardia.mjs'); const d = aprobado(); const tr = path.join(d, 'api', 't.jsonl');
+  const m = (id, model, i, o, cr = 0, cw = 0) => JSON.stringify({ type: 'assistant', message: { id, model, usage: { input_tokens: i, output_tokens: o, cache_read_input_tokens: cr, cache_creation_input_tokens: cw } } });
+  poner(d, 'api/t.jsonl', [m('a', 'claude-haiku-5-5', 50000, 10000), m('a', 'claude-haiku-5-5', 50000, 10000), m('b', 'claude-sonnet-5-6', 0, 100000, 1000000, 0), m('c', 'claude-opus-5-6', 0, 0, 0, 100000), '{"usage" roto'].join('\n'));
+  assert.ok(Math.abs(sumarUso(tr).usd - (0.005 + 0.005 + 1 + 0.1 + 0.5)) < 1e-9);
+  const ev = (o) => sh(d, process.execPath, [G, 'gasto'], {}, JSON.stringify({ cwd: d, session_id: 's1', ...o }));
+  for (let i = 0; i < 2; i++) assert.equal(ev({ hook_event_name: 'SubagentStop', agent_id: 'x', agent_type: 'fabrica:backend', agent_transcript_path: tr }).t, ''); ev({ hook_event_name: 'Stop', transcript_path: tr });
+  si(f(d, 'gasto'), /backend \| 1 \|[\s\S]*coordinador[\s\S]*Total: US\$ 3\.22 de 10/); si(f(d, 'gasto', '3'), /Límite por trabajo: US\$ 3/); no(f(d, 'empezar', 'T-001'), /límite de gasto/); si(f(d, 'gasto', '20')); si(f(d, 'empezar', 'T-001'));
+});
+test('fusiona en local solo si está validado, y ante un conflicto no cambia nada', () => {
+  const listo = () => { const d = construido(); f(d, 'validar'); f(d, 'veredicto', 'qa', 'aprobado', '--informe', LARGO); f(d, 'veredicto', 'revision', 'aprobado', '--informe', LARGO); return d; };
+  no(f(construido(), 'fusionar'), /validación final/); let d = listo(); sh(d, 'git', ['add', '-A']); sh(d, 'git', ['commit', '-m', 'resto']); si(f(d, 'fusionar'), /FUSIONADO/); assert.equal(sh(d, 'git', ['branch', '--show-current']).t.trim(), 'main'); assert.ok(fs.existsSync(path.join(d, 'api/src/cambio.mjs')));
+  d = listo(); sh(d, 'git', ['add', '-A']); sh(d, 'git', ['commit', '-m', 'resto']); sh(d, 'git', ['checkout', 'main']); poner(d, 'api/src/cambio.mjs', 'otro\n'); sh(d, 'git', ['add', '-A']); sh(d, 'git', ['commit', '-m', 'choque']); sh(d, 'git', ['checkout', 'fabrica/001-caja']); no(f(d, 'fusionar'), /conflictos/); assert.equal(sh(d, 'git', ['branch', '--show-current']).t.trim(), 'fabrica/001-caja');
+});
+test('instala en local, sin archivos de GitHub salvo que se pidan', () => { const d = proyecto(); f(d, 'iniciar'); assert.ok(!fs.existsSync(path.join(d, '.github'))); si(sh(d, process.execPath, [MOTOR, 'iniciar', '--con-github'])); assert.ok(fs.existsSync(path.join(d, '.github/workflows/fabrica.yml'))); });

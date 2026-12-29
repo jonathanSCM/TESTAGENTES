@@ -10,12 +10,12 @@ const d = aprobado(); const M = 'node .fabrica/bin/fabrica.mjs';
 const casos = {
   deny: [
     `${M} aprobar funcional`, `cd api && node ../.fabrica/bin/fabrica.mjs aprobar tecnica`, `bash -c "${M} aprobar tecnica"`, `echo $(${M} aprobar tecnica)`, `echo "$(${M} aprobar tecnica)"`, `node "/x y/fabrica.mjs" aprobar tecnica`, `X=1 ${M} aprobar tecnica`,
-    `${M} desplegar produccion`, `${M} revision T-001 aprobada --informe x`, `${M} veredicto qa aprobado`,
+    `${M} desplegar produccion`, `${M} fusionar`, `${M} gasto 50`, `${M} gasto --limite 50`, `${M} revision T-001 aprobada --informe x`, `${M} veredicto qa aprobado`,
     'git push --force', 'git push -f origin x', 'git push origin main', 'git push origin HEAD:main', 'git push origin +x', 'git -C . push origin main', 'git push origin --delete x', 'git commit -m "x" --no-verify', 'git commit -nm x', 'ls; git push origin main', 'gh pr merge 3', 'gh pr review 3 --approve', 'gh api repos/a/b/pulls/3/merge -X PUT',
     'cat .env', 'cat ./api/.env.production', 'grep KEY .env', 'cp .env x', 'rm -rf .', 'rm -rf .git', 'rm -rf /', 'rm -r -f .fabrica', `echo '{}' > ${T}/estado.json`, `sed -i s/a/b/ ${T}/estado.json`, `node -e "require('fs').writeFileSync('${T}/estado.json','')"`, `git checkout main -- ${T}/estado.json`, 'echo x > .fabrica/bin/fabrica.mjs', 'echo A=1 > .env',
   ],
   ask: ['git reset --hard', 'git clean -fd', 'npx prisma migrate reset', 'npx prisma db push --accept-data-loss', 'psql -c "DROP TABLE x"', 'git checkout .'],
-  libre: ['npm test', `${M} verificar T-001`, `${M} completar T-001`, `${M} desplegar staging`, 'git push -u origin fabrica/001-caja', 'git push', 'git commit -m "no se hace git push origin main ni --no-verify"', 'git commit -m "quita DROP TABLE x"', 'cat .env.example', 'cat .env.test', 'rm -rf api/dist', `cat ${T}/estado.json`, `git add ${T}/estado.json`, 'gh pr create --title "aprobar"', 'grep -rn "aprobar" src', 'npx prisma migrate dev --name x', 'git checkout main'],
+  libre: ['npm test', `${M} gasto`, `${M} gasto --trabajo 001`, `${M} ficha T-001`, 'git merge main', `${M} verificar T-001`, `${M} completar T-001`, `${M} desplegar staging`, 'git push -u origin fabrica/001-caja', 'git push', 'git commit -m "no se hace git push origin main ni --no-verify"', 'git commit -m "quita DROP TABLE x"', 'cat .env.example', 'cat .env.test', 'rm -rf api/dist', `cat ${T}/estado.json`, `git add ${T}/estado.json`, 'gh pr create --title "aprobar"', 'grep -rn "aprobar" src', 'npx prisma migrate dev --name x', 'git checkout main'],
 };
 for (const [e, l] of Object.entries(casos)) for (const c of l) test(`shell ${e}: ${c}`, () => assert.equal(bash(d, c), e));
 test('cada rol registra solo lo suyo', () => {
@@ -36,4 +36,6 @@ test('un programador no termina sin evidencia en verde', () => {
   f(x, 'empezar', 'T-001'); assert.equal(fin().decision, 'block'); assert.equal(fin({ stop_hook_active: true }), null); assert.equal(fin({ agent_type: 'fabrica:frontend' }), null);
   poner(x, 'api/src/cambio.mjs', CODIGO); poner(x, 'api/test/c.test.mjs', PRUEBA); f(x, 'verificar', 'T-001'); assert.equal(fin(), null); poner(x, 'api/src/cambio.mjs', CODIGO + '//\n'); assert.equal(fin().decision, 'block');
 });
+test('nadie fusiona a main por su cuenta', () => { const x = proyecto(); f(x, 'iniciar'); assert.equal(bash(x, 'git merge fabrica/001-x'), 'deny'); });
+test('si el motor pide parar, el agente puede terminar', () => { const x = aprobado(); f(x, 'empezar', 'T-001'); for (let i = 0; i < 4; i++) f(x, 'verificar', 'T-001'); assert.equal(llamar(x, 'fin', { agent_type: 'fabrica:backend' }), null); });
 test('fuera de un proyecto de la fábrica no interviene', () => { const x = proyecto(); assert.equal(bash(x, 'git push --force'), 'libre'); });

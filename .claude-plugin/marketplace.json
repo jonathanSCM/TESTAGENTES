@@ -1,7 +1,7 @@
 {
-  "name": "proshop",
-  "owner": { "name": "ProShop" },
-  "description": "Plugins internos de ProShop para Claude Code",
+  "name": "agentes",
+  "owner": { "name": "Fábrica de software" },
+  "description": "Agentes de desarrollo para Claude Code",
   "plugins": [
     { "name": "fabrica", "source": "./plugins/fabrica", "description": "Fábrica de software: de un requerimiento a un sistema probado, con aprobaciones humanas" }
   ]
