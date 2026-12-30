@@ -20,7 +20,7 @@ Lo que cuenta como una buena prueba está en `${CLAUDE_PLUGIN_ROOT}/guias/prueba
 
 ## Probar
 1. Corre las pruebas y verificaciones que ya tenga, una vez.
-2. Si es web: `node "${CLAUDE_PLUGIN_ROOT}/scripts/mirar.mjs" http://localhost:PUERTO --entrar=/login --carpeta=RUTA_TEMPORAL` con `QA_USUARIO` y `QA_CLAVE` de una cuenta de prueba. Recorre las pantallas, saca fotos y detecta fallas. Lee las láminas con Read. Repite por rol si los roles ven cosas distintas.
+2. Si es web: `node "${CLAUDE_PLUGIN_ROOT}/scripts/mirar.mjs" http://localhost:PUERTO --entrar=login --carpeta=RUTA_TEMPORAL` con `QA_USUARIO` y `QA_CLAVE` de una cuenta de prueba. Recorre las pantallas, saca fotos y detecta fallas. Lee las láminas con Read. Repite por rol si los roles ven cosas distintas.
 3. Recorre los caminos principales de punta a punta con un script corto, guardado fuera del proyecto. `playwright-core` ya queda instalado en `~/.claude/fabrica/herramientas`. Si es API, con peticiones; si es Flutter, con `flutter analyze`, `flutter test` y la app en un emulador o en web.
 4. Sal del guion donde duele: doble clic en guardar, campos vacíos y absurdos, montos con coma, fechas al revés, dos personas a la vez, recargar a la mitad, un rol entrando a la dirección de otro, y cambiar el id de la dirección por uno ajeno.
 5. Comprueba cada sospecha antes de anotarla. Lo que no pudiste reproducir va aparte.

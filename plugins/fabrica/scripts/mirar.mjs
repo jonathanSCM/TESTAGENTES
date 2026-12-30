@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Mira cualquier web, no solo las hechas con la fábrica: fotos en escritorio y celular, y lo que está roto.
-// node mirar.mjs http://localhost:3000 [/ruta ...] [--entrar=/login] [--solo=celular] [--max=20] [--carpeta=.fotos]
+// node mirar.mjs http://localhost:3000 [ruta ...] [--entrar=login] [--solo=celular] [--max=20] [--carpeta=.fotos]
 // Usuario y clave de prueba van en las variables QA_USUARIO y QA_CLAVE.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,9 +8,12 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-const args = process.argv.slice(2); const base = args.find((a) => /^https?:\/\//.test(a))?.replace(/\/$/, ''); const pedidas = args.filter((a) => a.startsWith('/'));
+// Git Bash en Windows convierte /ruta en C:/Program Files/Git/ruta. Se acepta con o sin la barra inicial.
+const comoRuta = (t) => `/${t.replace(/^[A-Za-z]:[\\/](?:.*?[\\/])?Git(?:[\\/]|$)/i, '').replace(/^\/+/, '')}`;
+const args = process.argv.slice(2); const base = args.find((a) => /^https?:\/\//.test(a))?.replace(/\/$/, ''); const pedidas = args.filter((a) => !a.startsWith('--') && !/^https?:\/\//.test(a)).map(comoRuta);
 const op = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => { const [k, v = true] = a.slice(2).split('='); return [k, v]; }));
-if (!base) { console.log('Uso: node mirar.mjs http://localhost:3000 [/ruta ...] [--entrar=/login]'); process.exit(1); }
+if (typeof op.entrar === 'string') op.entrar = comoRuta(op.entrar);
+if (!base) { console.log('Uso: node mirar.mjs http://localhost:3000 [ruta ...] [--entrar=login]'); process.exit(1); }
 // El navegador se maneja con una copia propia: el proyecto que se revisa no se toca.
 const casa = path.join(process.env.FABRICA_MEMORIA ?? path.join(os.homedir(), '.claude', 'fabrica'), 'herramientas'); const pedir = createRequire(path.join(casa, 'x.js')); let pw;
 try { pw = pedir('playwright-core'); } catch {

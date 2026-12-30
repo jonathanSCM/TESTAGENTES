@@ -25,9 +25,10 @@ jobs:
           npm run bd -- reiniciar
           npm run revisar -- --todo
           npm run fotos
+          npm run fotos -- /clientes usuarios --solo=celular | tee salida.txt; grep -q '^2 fotos' salida.txt; grep -q 'Sin problemas' salida.txt
           MOSTRAR_DEMO=1 node node_modules/next/dist/bin/next start -p 4500 & sleep 8
-          QA_USUARIO=dueno@demo.com QA_CLAVE=demo1234 node "$GITHUB_WORKSPACE/plugins/fabrica/scripts/mirar.mjs" http://localhost:4500 --entrar=/ingresar --carpeta=.qa | tee salida.txt; grep -q 'Sin problemas' salida.txt
+          QA_USUARIO=dueno@demo.com QA_CLAVE=demo1234 node "$GITHUB_WORKSPACE/plugins/fabrica/scripts/mirar.mjs" http://localhost:4500 --entrar=/ingresar /clientes usuarios --carpeta=.qa | tee salida.txt; grep -q '^4 fotos' salida.txt; grep -q 'Sin problemas' salida.txt
           kill %1 || true; npm run bd -- parar
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "fotos-${{ matrix.os }}", path: "${{ runner.temp }}/mi sistema/.fotos/lamina*", include-hidden-files: true }
+        with: { name: "fotos-${{ matrix.os }}", path: "${{ runner.temp }}/mi sistema/.qa/lamina*", include-hidden-files: true }

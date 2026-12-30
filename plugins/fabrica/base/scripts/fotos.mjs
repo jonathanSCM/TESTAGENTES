@@ -1,13 +1,15 @@
 // Recorre el sistema como una persona, saca fotos y avisa lo que está roto. Reemplaza a decenas de pruebas de pantalla.
 // npm run fotos                      todas las pantallas del menú y una ficha de cada lista, en escritorio y celular
-// npm run fotos -- /pedidos /pedidos/nuevo --solo=celular --rol=operador@demo.com --oscuro
+// npm run fotos -- pedidos pedidos/nuevo --solo=celular --rol=operador@demo.com --oscuro
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { entorno, puertoLibre, raiz, responde } from './comun.mjs';
 
 entorno();
-const args = process.argv.slice(2); const op = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => { const [k, v = true] = a.slice(2).split('='); return [k, v]; })); const pedidas = args.filter((a) => a.startsWith('/'));
+// Git Bash en Windows convierte /ruta en C:/Program Files/Git/ruta. Se acepta con o sin la barra inicial.
+const comoRuta = (t) => `/${t.replace(/^[A-Za-z]:[\\/](?:.*?[\\/])?Git(?:[\\/]|$)/i, '').replace(/^\/+/, '')}`;
+const args = process.argv.slice(2); const op = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => { const [k, v = true] = a.slice(2).split('='); return [k, v]; })); const pedidas = args.filter((a) => !a.startsWith('--')).map(comoRuta);
 const CORREO = op.rol ?? 'dueno@demo.com'; const CLAVE = op.clave ?? 'demo1234'; const DIR = '.fotos'; fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR);
 let servidor; let base = op.url;
 if (!base) {

@@ -6,7 +6,7 @@ allowed-tools: Bash Read Edit Write Glob Grep Agent WebSearch WebFetch AskUserQu
 ---
 Pedido: $ARGUMENTS
 
-1. Entiende qué molesta de verdad. "Está feo" o "es lento de usar" se resuelve mirando: `npm run fotos -- /ruta` y lee la imagen. Un error se reproduce antes de tocar nada.
+1. Entiende qué molesta de verdad. "Está feo" o "es lento de usar" se resuelve mirando: `npm run fotos -- ruta` y lee la imagen. Un error se reproduce antes de tocar nada.
 2. Si son más de tres cambios, anótalos como casillas en `.fabrica/plan.md` y hazlos todos seguidos.
 3. Hazlo de una vez, sin pedir permiso. Busca el mismo problema en las demás pantallas y arréglalo también. Si es de una pieza de `components/ui`, corrígelo ahí.
 4. `npm run revisar`, y fotos solo de lo que cambió. Commit.

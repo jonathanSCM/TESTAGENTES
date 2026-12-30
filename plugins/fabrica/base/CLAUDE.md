@@ -6,7 +6,7 @@ Next.js 16, React 19, Tailwind 4, Drizzle y PostgreSQL. El código y los textos 
 |---|---|
 | Encender todo (base incluida) | `npm run inicio` |
 | Tipos y reglas, en segundos | `npm run revisar` (con `-- --todo` también compila) |
-| Ver todas las pantallas y detectar fallas | `npm run fotos`, o `npm run fotos -- /ruta --solo=celular` |
+| Ver todas las pantallas y detectar fallas | `npm run fotos`, o `npm run fotos -- ruta --solo=celular` |
 | Cambié `schema.ts` mientras construyo | `npm run bd -- reiniciar` (borra y vuelve a sembrar) |
 | Cambié `schema.ts` y ya hay datos reales | `npm run bd -- cambio nombre` |
 
