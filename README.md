@@ -42,7 +42,7 @@ Sirven con cualquier proyecto, aunque no lo haya hecho la fábrica. Abre `claude
 | `/fabrica:revisor` | Opinión honesta de todo el sistema y qué hacer primero | `/fabrica:revisor` |
 | `/fabrica:qa` | Usarlo como cliente y encontrar fallas | `/fabrica:qa pagos` |
 | `/fabrica:seguridad` | Permisos, accesos y datos expuestos | `/fabrica:seguridad` |
-| `/fabrica:frontend` | Mejorar el diseño o hacer pantallas | `/fabrica:frontend el panel se ve feo en celular` |
+| `/fabrica:frontend` | Mejorar el diseño, proponer opciones o hacer pantallas | `/fabrica:frontend el panel se ve feo, dame opciones` |
 | `/fabrica:backend` | API, base de datos, integraciones | `/fabrica:backend agrega descuentos por cliente` |
 | `/fabrica:flutter` | App móvil para un backend que ya existe | `/fabrica:flutter app de repartidores, el backend está en ../api` |
 | `/fabrica:devops` | Docker, despliegue, copias de seguridad | `/fabrica:devops ¿está listo para producción?` |
@@ -53,6 +53,7 @@ Sirven con cualquier proyecto, aunque no lo haya hecho la fábrica. Abre `claude
 - También funciona sin comando: *"haz QA de este proyecto"*.
 - `revisor`, `qa` y `seguridad` informan y no corrigen hasta que digas que sí. Dejan el informe en un archivo.
 - Prueban en local y con datos de prueba. Ten a mano un usuario de prueba.
+- `frontend` retoca o rediseña según lo que pidas. Si pides rediseñar, primero te muestra tres versiones de una pantalla en un solo archivo HTML y espera a que elijas.
 - Gasta menos quien recibe un pedido concreto. Usa uno, no todos a la vez.
 
 ## Corregirla y que aprenda
@@ -87,4 +88,4 @@ Un gancho evita que se detenga con trabajo a medias, y se rinde si deja de avanz
 
 ## Cambiar la fábrica
 
-La base está en `plugins/fabrica/base`, y los temas en `base/temas`. Lo que mejores ahí lo heredan todos los sistemas siguientes. Las instrucciones están en `plugins/fabrica/skills`. Sube `version` en `plugin.json` al publicar. Por qué está hecha así: [docs/DISENO.md](docs/DISENO.md).
+La base está en `plugins/fabrica/base`, y los temas en `base/temas`. Lo que mejores ahí lo heredan todos los sistemas siguientes. Las instrucciones están en `plugins/fabrica/skills`. Sube `version` en `plugin.json` al publicar. Por qué está hecha así: [docs/DISENO.md](docs/DISENO.md). En qué se apoya el agente de frontend: [CREDITOS.md](plugins/fabrica/CREDITOS.md).

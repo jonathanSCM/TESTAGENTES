@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones de diseño</title>
+<!-- Cada opción es una <template data-opcion="Nombre" data-idea="cuándo conviene y qué cuesta"> con su propio <style> y HTML.
+     Se dibuja aislada, así que sus estilos no chocan. Un <script> dentro recibe `raiz` para buscar sus elementos. La barra de abajo no se toca. -->
+<style>
+  body { margin: 0; background: #d9dadd; } #escena { min-height: 100vh; margin: auto; background: #fff; } #escena.celular { width: 390px; max-width: 100%; }
+  #barra { position: fixed; z-index: 9; left: 50%; bottom: 12px; translate: -50% 0; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 24px); box-sizing: border-box; overflow-x: auto; padding: 5px; border-radius: 12px; background: #1d1e21; color: #fff; font: 500 14px/1.2 system-ui, sans-serif; box-shadow: 0 6px 24px #0004; }
+  #barra button { flex: none; border: 0; border-radius: 8px; padding: 10px 14px; min-height: 40px; background: none; color: #d3d4d8; font: inherit; cursor: pointer; } #barra button[aria-pressed=true] { background: #fff; color: #1d1e21; } #barra button:focus-visible { outline: 2px solid #8ab4ff; }
+  #idea { padding: 0 10px; color: #d3d4d8; max-width: 34ch; } @media (max-width: 800px) { #idea, #ancho { display: none; } }
+</style>
+</head>
+<body>
+<main id="escena"></main>
+<nav id="barra" aria-label="Opciones"></nav>
+
+<!-- OPCIONES -->
+
+<script>
+  const todas = [...document.querySelectorAll('template[data-opcion]')]; const escena = document.getElementById('escena'); const barra = document.getElementById('barra');
+  const idea = Object.assign(document.createElement('span'), { id: 'idea' });
+  const botones = todas.map((t, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${t.dataset.opcion}`; b.onclick = () => ver(i); barra.append(b); return b; });
+  const ancho = Object.assign(document.createElement('button'), { id: 'ancho', textContent: 'Ver en celular' }); ancho.onclick = () => ancho.setAttribute('aria-pressed', escena.classList.toggle('celular')); barra.append(ancho, idea);
+  function ver(i) {
+    if (!todas[i]) return; const caja = document.createElement('div'); const raiz = caja.attachShadow({ mode: 'open' }); const copia = todas[i].content.cloneNode(true); const guiones = [...copia.querySelectorAll('script')]; guiones.forEach((g) => g.remove());
+    raiz.append(copia); escena.replaceChildren(caja); guiones.forEach((g) => new Function('raiz', g.textContent)(raiz));
+    botones.forEach((b, n) => b.setAttribute('aria-pressed', n === i)); idea.textContent = todas[i].dataset.idea ?? ''; history.replaceState(null, '', `#${i + 1}`); scrollTo(0, 0);
+  }
+  addEventListener('keydown', (e) => { if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.composedPath()[0].closest?.('input, textarea, select, [contenteditable]')) ver(Number(e.key) - 1); }); ver(Math.max(0, (Number((location.hash || location.search).slice(1)) || 1) - 1));
+</script>
+</body>
+</html>

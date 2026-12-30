@@ -1,7 +1,7 @@
 {
   "name": "fabrica",
   "displayName": "Fábrica de software",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Arma un sistema completo desde un brief, y trae agentes sueltos (QA, frontend, backend, Flutter, seguridad y más) para proyectos que ya tienes.",
   "author": {
     "name": "Fábrica de software"

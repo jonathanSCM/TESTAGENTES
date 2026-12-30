@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -32,3 +33,24 @@ test('piezas: guarda lo reutilizable y rechaza lo atado a un sistema', () => {
   assert.match(correr('memoria.mjs', ['pieza', 'mapa.tsx', 'Mapa con marcadores'], { d }), /Guardada/); assert.match(correr('memoria.mjs', ['pieza', 'mal.tsx', 'x'], { d }), /Depende de cosas/); assert.match(fs.readFileSync(path.join(d, 'mem', 'piezas', 'indice.md'), 'utf8'), /mapa\.tsx.*marcadores/);
 });
 test('nuevo: valida antes de copiar', () => { const d = carpeta(); assert.match(correr('nuevo.mjs', ['--nombre', 'X', '--tema', 'nada'], { d }), /--tema debe ser/); fs.writeFileSync(path.join(d, 'package.json'), '{}'); assert.match(correr('nuevo.mjs', ['--nombre', 'X', '--tema', 'casa'], { d }), /ya tiene un sistema/); });
+
+// Necesita Chrome o Edge. Si no hay, no se cuenta como fallo.
+const mirar = async (paginas, ...a) => {
+  const srv = http.createServer((q, r) => { const h = paginas[q.url]; r.writeHead(h ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(h && `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>x</title><link rel="icon" href="data:,">${h}`); }); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const d = carpeta(); const p = spawn(process.execPath, [path.join(S, 'mirar.mjs'), `http://127.0.0.1:${srv.address().port}`, `--carpeta=${path.join(d, 'f')}`, ...a], { env: process.env }); let t = ''; p.stdout.on('data', (x) => (t += x)); p.stderr.on('data', (x) => (t += x)); await new Promise((ok) => p.on('close', ok)); srv.close(); return t;
+};
+const MALA = `<style>body{font:15px sans-serif;background:#fff;color:#222}.c{border:1px solid #ddd;border-radius:12px;padding:20px;margin:8px;min-height:90px}</style><main>
+<p style="text-transform:uppercase;letter-spacing:2px;font-size:12px">Bienvenido</p><h1 style="background:linear-gradient(90deg,#7c3aed,#a855f7);-webkit-background-clip:text;color:transparent">Potencia tu negocio</h1><h4>Salto</h4>
+<div style="background:linear-gradient(90deg,#7c3aed,#a855f7);height:120px"></div><p style="color:#aaa">Texto demasiado claro</p><p style="font-size:10px">Letra diminuta</p>
+<div class="c"><div class="c">Tarjeta adentro</div></div><div style="border-left:4px solid #06c;border-radius:8px;padding:12px;height:40px">Franja</div><p>Tienes 1 pedidos</p>
+<label>Nombre <input style="font-size:13px"></label><button style="height:20px;padding:0 4px;transition:all .3s">Ir</button><h2>🚀 Rápido</h2></main>`;
+const BUENA = `<style>body{font:16px/1.5 sans-serif;margin:0;padding:24px;background:#fff;color:#1b2528}h1{font-size:28px}button,input{font:inherit;min-height:44px;padding:0 16px}button{background:#0f4f5c;color:#fff;border:0;border-radius:8px;transition:scale .15s}td{padding:12px 12px 12px 0}</style><main><h1>Pedidos de hoy</h1><p>Tienes 3 pedidos por entregar y 1 pedido atrasado.</p><label>Buscar <input type="search"></label><table><tr><td>Rosa Paz</td><td>Bs 120,00</td><td>12</td></tr><tr><td>Luis Arce</td><td>Bs 80,00</td><td>4</td></tr></table><button>Entregar</button></main>`;
+test('mirar --diseno: caza lo malo, no molesta con lo bueno y prueba datos extremos', async (t) => {
+  const mala = await mirar({ '/': MALA }, '--diseno'); if (/necesito Chrome|ERROR: no pude/.test(mala)) return t.skip('sin navegador');
+  for (const r of [/poco contraste/, /menos de 12 px/, /menos de 16 px/, /difíciles de tocar/, /texto con degradado/, /degradado violeta/, /tarjeta dentro de otra/, /franja de color/, /plural mal/, /emoji/, /salto de título/, /mayúsculas encima/, /transition: all/]) assert.match(mala, r);
+  const buena = await mirar({ '/': BUENA }, '--diseno'); assert.match(buena, /Sin problemas/, buena); assert.doesNotMatch(buena, /DISEÑO/, buena);
+  assert.doesNotMatch(await mirar({ '/': MALA }), /contraste|DISEÑO/, 'sin --diseno se comporta como antes');
+  const fija = BUENA.replace('<table>', '<table style="table-layout:fixed;width:300px;white-space:nowrap">'); assert.match(await mirar({ '/': fija }, '--diseno'), /Sin problemas/); assert.match(await mirar({ '/': fija }, '--extremos'), /se desplaza de costado|se sale/);
+  const d = carpeta(); const op = path.join(d, 'opciones.html'); fs.writeFileSync(op, fs.readFileSync(path.join(S, '..', 'plantillas', 'opciones.html'), 'utf8').replace('<!-- OPCIONES -->', '<template data-opcion="Una"><h1>Una</h1></template><template data-opcion="Dos"><style>:host{display:block;background:#123;color:#fff}</style><h1>Dos</h1><p style="color:#234">Casi no se lee</p></template>'));
+  const r = correr('mirar.mjs', [op, '?1', '?2', '--diseno', `--carpeta=${path.join(d, 'f')}`], { d, mem: process.env.FABRICA_MEMORIA }); assert.match(r, /^4 fotos/m, r); assert.match(r, /\?2.*poco contraste/, r); assert.doesNotMatch(r, /\?1 .*contraste/, r);
+});

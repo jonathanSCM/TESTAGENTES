@@ -41,3 +41,11 @@ Coincide con lo que contó [Anthropic sobre su propio sistema](https://www.anthr
 Para crear un sistema, un solo constructor sigue siendo mejor. Pero sobre un proyecto que ya existe hace falta una mirada enfocada: QA, seguridad, móvil. Volvieron como agentes sueltos que la persona llama de a uno, sin coordinador ni revisiones cruzadas.
 
 **Falta:** una corrida real de cada especialista y una corrida de `crear` hecha por Claude Code de principio a fin, y con ella el costo y el tiempo reales.
+
+## El agente de frontend (2.2)
+
+Se revisaron los skills de Emil Kowalski y Impeccable. De ahí salen el criterio de cuándo animar, los detalles de celular, las clases de pantalla, la diferencia entre retocar y rediseñar, la prueba con datos difíciles y las opciones para comparar.
+
+Lo que se dejó fuera: Impeccable sortea direcciones visuales desde su servidor y abre páginas de decisión, y juntos los dos suman decenas de archivos de instrucciones. Aquí son dos guías cortas que se leen solo cuando hacen falta.
+
+Lo medible (contraste, zona táctil, letra chica, tarjetas anidadas, plurales) lo revisa `scripts/diseno.mjs` en el navegador, sin gastar tokens. No sabe si algo es feo: eso lo decide el agente mirando las fotos, y al final la persona.
