@@ -7,7 +7,7 @@ import { cn, iniciales } from '@/lib/utils';
 const TIPOS = {
   principal: 'bg-acento text-sobre-acento hover:bg-acento/90 shadow-xs',
   normal: 'bg-panel text-tinta border hover:bg-hundido shadow-xs',
-  suave: 'bg-acento/10 text-acento hover:bg-acento/18',
+  suave: 'bg-acento/10 text-acento-texto hover:bg-acento/18',
   fantasma: 'text-suave hover:bg-hundido hover:text-tinta',
   peligro: 'bg-mal text-panel hover:bg-mal/90 shadow-xs',
 };
@@ -19,7 +19,7 @@ export const Boton = ({ tipo, tamano, className, type = 'button', ...p }: Omit<C
 export const EnlaceBoton = ({ tipo, tamano, className, ...p }: ComponentProps<typeof Link> & Estilo) => <Link className={boton({ tipo, tamano }, className)} {...p} />;
 
 export const TONOS = {
-  neutro: 'bg-hundido text-suave', acento: 'bg-acento/12 text-acento', bien: 'bg-bien/12 text-bien', ojo: 'bg-ojo/14 text-ojo', mal: 'bg-mal/12 text-mal', info: 'bg-info/12 text-info',
+  neutro: 'bg-hundido text-suave', acento: 'bg-acento/12 text-acento-texto', bien: 'bg-bien/12 text-bien-texto', ojo: 'bg-ojo/14 text-ojo-texto', mal: 'bg-mal/12 text-mal-texto', info: 'bg-info/12 text-info-texto',
 };
 export type Tono = keyof typeof TONOS;
 /** Estado corto. Siempre con palabra: el color solo no alcanza. */
@@ -35,7 +35,7 @@ export const TituloTarjeta = ({ titulo, detalle, accion, className }: { titulo: 
 export const Encabezado = ({ titulo, detalle, acciones, volver }: { titulo: ReactNode; detalle?: ReactNode; acciones?: ReactNode; volver?: { ruta: string; texto: string } }) => (
   <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
     <div className="min-w-0">
-      {volver && <Link href={volver.ruta} data-no-imprimir className="mb-1 -ml-1 inline-flex items-center gap-0.5 text-sm font-medium text-suave hover:text-tinta"><ChevronLeft className="size-4" />{volver.texto}</Link>}
+      {volver && <Link href={volver.ruta} data-no-imprimir className="toque mb-1 -ml-1 inline-flex items-center gap-0.5 text-sm font-medium text-suave hover:text-tinta"><ChevronLeft className="size-4" />{volver.texto}</Link>}
       <h1 className="text-2xl font-bold sm:text-3xl">{titulo}</h1>{detalle && <div className="mt-1 text-suave">{detalle}</div>}
     </div>
     {acciones && <div data-no-imprimir className="flex flex-wrap items-center gap-2 max-sm:has-[>:nth-child(3)]:w-full max-sm:[&>:last-child:nth-child(n+3)]:grow">{acciones}</div>}
@@ -60,7 +60,7 @@ export function Cifra({ titulo, valor, detalle, icono: I, tono = 'neutro', cambi
   );
   return <Tarjeta className={cn(ruta && 'transition-colors hover:border-acento/50')}>{ruta ? <Link href={ruta} className="block h-full rounded-xl">{c}</Link> : c}</Tarjeta>;
 }
-export const Avatar = ({ nombre, className }: { nombre: string; className?: string }) => <span aria-hidden className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-acento/14 text-xs font-bold text-acento', className)}>{iniciales(nombre)}</span>;
+export const Avatar = ({ nombre, className }: { nombre: string; className?: string }) => <span aria-hidden className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-acento/14 text-xs font-bold text-acento-texto', className)}>{iniciales(nombre)}</span>;
 export const Dato = ({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) => <div className={cn('min-w-0', className)}><dt className="text-sm text-suave">{titulo}</dt><dd className="mt-0.5 font-medium break-words">{children || <span className="text-suave">Sin dato</span>}</dd></div>;
 export const Progreso = ({ valor, tono = 'acento', className }: { valor: number; tono?: 'acento' | 'bien' | 'ojo' | 'mal'; className?: string }) => <div className={cn('h-1.5 overflow-hidden rounded-full bg-hundido', className)}><div className={cn('h-full rounded-full', { acento: 'bg-acento', bien: 'bg-bien', ojo: 'bg-ojo', mal: 'bg-mal' }[tono])} style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} /></div>;
 export const Esqueleto = ({ className }: { className?: string }) => <div className={cn('animate-pulse rounded-lg bg-hundido', className)} />;

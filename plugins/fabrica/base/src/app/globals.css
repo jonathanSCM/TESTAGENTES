@@ -8,6 +8,9 @@
   --color-acento: var(--acento); --color-sobre-acento: var(--sobre-acento); --color-destello: var(--destello);
   --color-barra: var(--barra); --color-barra-tinta: var(--barra-tinta); --color-barra-suave: var(--barra-suave); --color-barra-activa: var(--barra-activa);
   --color-bien: var(--bien); --color-ojo: var(--ojo); --color-mal: var(--mal); --color-info: var(--info);
+  /* Texto de color sobre su propio fondo suave: un poco más oscuro para que se lea en todos los temas. */
+  --color-acento-texto: color-mix(in srgb, var(--acento) 82%, var(--tinta)); --color-bien-texto: color-mix(in srgb, var(--bien) 82%, var(--tinta)); --color-ojo-texto: color-mix(in srgb, var(--ojo) 82%, var(--tinta));
+  --color-mal-texto: color-mix(in srgb, var(--mal) 82%, var(--tinta)); --color-info-texto: color-mix(in srgb, var(--info) 82%, var(--tinta));
   --font-sans: var(--fuente-texto), system-ui, sans-serif; --font-titulo: var(--fuente-titulo), system-ui, sans-serif;
   --radius-sm: calc(var(--radio) * 0.6); --radius-md: calc(var(--radio) * 0.8); --radius-lg: var(--radio); --radius-xl: calc(var(--radio) * 1.4);
   --animate-entrar: entrar 0.18s ease-out; --animate-subir: subir 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); --animate-lado: lado 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -25,10 +28,14 @@
   html.dark { color-scheme: dark; }
   body { background: var(--fondo); color: var(--tinta); font-size: 0.9375rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-titulo); letter-spacing: -0.015em; text-wrap: balance; }
+  /* Con menos de 16 px el iPhone y el iPad hacen zoom al tocar un campo. */
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em) !important; } }
   button:not(:disabled), [role="button"], summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
   ::selection { background: color-mix(in srgb, var(--acento) 25%, transparent); }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
   @media print { body { background: white; } [data-no-imprimir] { display: none !important; } }
 }
+/* Para enlaces de texto sueltos: agranda la zona que se toca a 44 px sin cambiar cómo se ven. */
+@utility toque { position: relative; &::after { content: ""; position: absolute; inset: 50% 0 auto; height: 2.75rem; transform: translateY(-50%); } }
 @utility cifras { font-variant-numeric: tabular-nums; }

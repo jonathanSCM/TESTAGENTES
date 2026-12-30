@@ -22,6 +22,8 @@ Next.js 16, React 19, Tailwind 4, Drizzle y PostgreSQL. El código y los textos 
 - Todo cambio de datos usa `accion(esquema, { roles, mensaje }, fn)`. Un error para la persona: `throw new Aviso('Solo quedan 20 sillas')`.
 - Dinero en centavos enteros (`monto()`, `dinero()`). Días como texto `AAAA-MM-DD` (`dia`, `hoy()`, `sumarDias`). El servidor recalcula totales.
 - Lo que no puede fallar a medias va en `db.transaction`. Si dos personas compiten por lo mismo (stock, cupos), bloquea la fila con `.for('update')`.
+- Texto de color sobre un fondo suave del mismo color: `text-ojo-texto`, `text-bien-texto` y así; `text-ojo` solo sobre fondo blanco.
+- Un enlace de texto suelto ("Ver todos", volver, un nombre que se abre) lleva la clase `toque`. Si van dos juntos, sepáralos al menos 44 px o usa botones.
 - Un archivo con `'use client'` importa tipos de `@/db/schema`, nunca de `@/db`.
 
 ## Piezas listas (no las vuelvas a hacer)
