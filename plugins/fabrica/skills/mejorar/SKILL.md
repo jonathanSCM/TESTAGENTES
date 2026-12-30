@@ -12,5 +12,5 @@ Pedido: $ARGUMENTS
 4. `npm run revisar`, y fotos solo de lo que cambió. Commit.
 5. **Aprende.** Si la corrección valdría para otro sistema, guárdala como regla corta y accionable, no como anécdota: `node "${CLAUDE_PLUGIN_ROOT}/scripts/memoria.mjs" anotar "Los montos van a la derecha y en negrita en toda tabla" --tipo gusto`. Lo que es solo de este negocio va en el `CLAUDE.md` del proyecto.
 
-Si la carpeta no se hizo con la fábrica, trabaja con el estilo que tenga y no le impongas la base.
+Si la carpeta no se hizo con la fábrica, usa mejor `fabrica:frontend`, `fabrica:backend` o `fabrica:flutter`, según el pedido.
 Cierra en pocas líneas: qué cambió, dónde verlo y qué aprendiste.

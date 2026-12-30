@@ -36,4 +36,8 @@ Coincide con lo que contó [Anthropic sobre su propio sistema](https://www.anthr
 - Ganchos, memoria y piezas, con pruebas propias.
 - La base, construyendo encima el mismo sistema de alquiler. Ese ejercicio corrigió varios errores de la base.
 
-**Falta:** una corrida de `crear` hecha por Claude Code de principio a fin, y con ella el costo y el tiempo reales.
+## Por qué volvieron los especialistas (2.1)
+
+Para crear un sistema, un solo constructor sigue siendo mejor. Pero sobre un proyecto que ya existe hace falta una mirada enfocada: QA, seguridad, móvil. Volvieron como agentes sueltos que la persona llama de a uno, sin coordinador ni revisiones cruzadas.
+
+**Falta:** una corrida real de cada especialista y una corrida de `crear` hecha por Claude Code de principio a fin, y con ella el costo y el tiempo reales.

@@ -1,8 +1,8 @@
 {
   "name": "fabrica",
   "displayName": "Fábrica de software",
-  "version": "2.0.1",
-  "description": "Le das un brief y arma el sistema completo, bonito y funcionando, sin pedir comandos. Aprende de tus correcciones.",
+  "version": "2.1.0",
+  "description": "Arma un sistema completo desde un brief, y trae agentes sueltos (QA, frontend, backend, Flutter, seguridad y más) para proyectos que ya tienes.",
   "author": {
     "name": "Fábrica de software"
   },

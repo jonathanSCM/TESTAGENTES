@@ -33,6 +33,28 @@ npm run inicio
 
 El modo `auto` es lo que evita que pida permiso a cada rato. Si tu cuenta no lo tiene, usa `claude --permission-mode acceptEdits`: preguntará muy poco.
 
+## Un agente suelto, en un proyecto que ya tienes
+
+Sirven con cualquier proyecto, aunque no lo haya hecho la fábrica. Abre `claude` en su carpeta y pídelo:
+
+| Agente | Para qué | Ejemplo |
+|---|---|---|
+| `/fabrica:revisor` | Opinión honesta de todo el sistema y qué hacer primero | `/fabrica:revisor` |
+| `/fabrica:qa` | Usarlo como cliente y encontrar fallas | `/fabrica:qa pagos` |
+| `/fabrica:seguridad` | Permisos, accesos y datos expuestos | `/fabrica:seguridad` |
+| `/fabrica:frontend` | Mejorar el diseño o hacer pantallas | `/fabrica:frontend el panel se ve feo en celular` |
+| `/fabrica:backend` | API, base de datos, integraciones | `/fabrica:backend agrega descuentos por cliente` |
+| `/fabrica:flutter` | App móvil para un backend que ya existe | `/fabrica:flutter app de repartidores, el backend está en ../api` |
+| `/fabrica:devops` | Docker, despliegue, copias de seguridad | `/fabrica:devops ¿está listo para producción?` |
+| `/fabrica:analista` | Qué le falta al negocio, requisitos | `/fabrica:analista compara con contrato.pdf` |
+| `/fabrica:arquitecto` | Diseño técnico, lentitud, decisiones | `/fabrica:arquitecto por qué los reportes son lentos` |
+
+- **Dale una tarea o un concepto.** Con una tarea, la hace. Con un concepto ("stock", "permisos"), lo rastrea por todo el sistema. Sin nada, revisa todo desde su especialidad.
+- También funciona sin comando: *"haz QA de este proyecto"*.
+- `revisor`, `qa` y `seguridad` informan y no corrigen hasta que digas que sí. Dejan el informe en un archivo.
+- Prueban en local y con datos de prueba. Ten a mano un usuario de prueba.
+- Gasta menos quien recibe un pedido concreto. Usa uno, no todos a la vez.
+
 ## Corregirla y que aprenda
 
 Dile lo que no te gusta, sin comandos: *"los botones están muy chicos para el celular"*. Lo arregla en todas las pantallas y, si vale para otros sistemas, lo guarda. El próximo ya sale así.

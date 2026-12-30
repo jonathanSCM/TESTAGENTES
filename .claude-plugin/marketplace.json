@@ -8,7 +8,7 @@
     {
       "name": "fabrica",
       "source": "./plugins/fabrica",
-      "description": "Le das un brief y arma el sistema completo, bonito y funcionando"
+      "description": "Arma un sistema desde un brief, y trae agentes sueltos para proyectos que ya tienes"
     }
   ]
 }
