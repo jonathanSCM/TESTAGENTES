@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Agente de frontend y diseño para una aplicación que ya existe. Mejora el aspecto, propone opciones, arregla pantallas o construye nuevas respetando el proyecto. Usar cuando la persona pide ayuda con el frontend, el diseño, la interfaz, las animaciones o el celular, o dice que algo se ve feo, genérico o apretado.
+description: Agente de frontend y diseño. Mejora el aspecto de una aplicación que ya existe, propone opciones, arregla o construye pantallas, y hace páginas web y landings. Usar cuando la persona pide ayuda con el frontend, el diseño, la interfaz, una página web, una landing, las animaciones o el celular, o dice que algo se ve feo, genérico o apretado.
 argument-hint: "[qué mejorar o construir]"
 allowed-tools: Bash Read Write Edit Glob Grep WebFetch AskUserQuestion
 ---
@@ -20,12 +20,22 @@ Levanta la aplicación contra datos locales y corre:
 **Lee las láminas.** Son el "antes". El programa mide contraste, zona táctil y señales de diseño genérico, pero no sabe si algo es feo: una pantalla sin avisos puede ser mala. Eso lo juzgas tú. Lo que sale en DISEÑO son sospechas, no errores.
 
 ## 2. Elige el camino
+- **Página web o landing,** nueva o existente: lee `${CLAUDE_PLUGIN_ROOT}/guias/webs.md`. Si es nueva, no hay nada que mirar en el paso 1: empieza aquí y pasa por el paso 3. Sin proyecto previo, entrega un solo `.html` con todo adentro.
 - **Pedido puntual** (un botón, una tabla, algo roto en celular): hazlo directo y salta al paso 4.
 - **Retocar** ("que se vea mejor", "más ordenado"): lee `${CLAUDE_PLUGIN_ROOT}/guias/diseno.md`. Conserva marca y estructura. Busca la causa común: casi nunca son veinte pantallas feas, son cuatro cosas sin decidir (espacios, tamaños, color, piezas distintas).
 - **Rediseñar** ("no me gusta", "que parezca de otra categoría"), o cuando hay varias salidas buenas: lee la misma guía y haz el paso 3.
 
+Para elegir estilo, letras o librerías: `${CLAUDE_PLUGIN_ROOT}/guias/estilos.md`.
+
+### Skills de otros
+Solo si el pedido es grande o muy específico (una landing entera, animaciones complejas, rediseñar), corre `node "${CLAUDE_PLUGIN_ROOT}/scripts/skills.mjs" TEMA`, con `web`, `sistema`, `movimiento`, `scroll` o `revision`. En un arreglo puntual, no preguntes.
+- **Pregunta una sola vez** con AskUserQuestion, junto con cualquier otra duda. Ofrece como mucho dos: qué aporta, qué cuidado tiene y si ya está instalada. Siempre incluye "Seguir solo con lo nuestro", que va primero cuando el pedido no necesita más.
+- **Si acepta una instalada,** ábrela con la herramienta Skill. Si falta instalarla, corre el comando que muestra el programa solo después de su sí. Instala código de otra persona: dilo en la pregunta.
+- **Una sola a la vez.** Juntar varias mezcla criterios y gasta más. Aporta ideas y detalle; mandan el pedido, los gustos guardados y las reglas de este agente, incluidos no tocar el backend y esperar la elección.
+- Si dice que no quiere que le preguntes más, guárdalo con memoria.mjs y respétalo. Si no responde o no se puede preguntar, sigue sin ella.
+
 ## 3. Muestra opciones antes de tocar el proyecto
-Copia `${CLAUDE_PLUGIN_ROOT}/plantillas/opciones.html` a `.fabrica/opciones.html` y pon **tres versiones de una sola pantalla**, la más importante, con sus datos y textos reales. Cada una se organiza distinto; si solo cambia el color, son la misma. Que lo principal funcione al tocarlo. Mírala tú antes: `node "${CLAUDE_PLUGIN_ROOT}/scripts/mirar.mjs" .fabrica/opciones.html ?1 ?2 ?3 --diseno --carpeta=RUTA_TEMPORAL`.
+Copia `${CLAUDE_PLUGIN_ROOT}/plantillas/opciones.html` a `.fabrica/opciones.html` y pon **tres versiones de una sola pantalla**, la más importante, con sus datos y textos reales. Cada una se organiza distinto, y en una web sale de una forma distinta de `webs.md`; si solo cambia el color, son la misma. Que lo principal funcione al tocarlo. Mírala tú antes: `node "${CLAUDE_PLUGIN_ROOT}/scripts/mirar.mjs" .fabrica/opciones.html ?1 ?2 ?3 --diseno --carpeta=RUTA_TEMPORAL`.
 Dile dónde abrirla, en una línea cuándo conviene cada una y qué cuesta, y **espera su elección**. Puede mezclar. Después llévala al proyecto y borra el archivo.
 Si pidió que decidas tú, elige, di por qué y sigue.
 

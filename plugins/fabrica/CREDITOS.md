@@ -1,6 +1,6 @@
 # Créditos
 
-El agente de frontend (`skills/frontend`, `guias/diseno.md`, `guias/acabado.md`, `plantillas/opciones.html`, `scripts/diseno.mjs`) está escrito para esta fábrica a partir de ideas, valores y criterios de dos proyectos abiertos. No incluye sus archivos ni hace falta instalarlos.
+El agente de frontend (`skills/frontend`, `guias/diseno.md`, `guias/acabado.md`, `guias/webs.md`, `guias/estilos.md`, `plantillas/opciones.html`, `scripts/diseno.mjs`, `scripts/skills.mjs`) está escrito para esta fábrica a partir de ideas, valores y criterios de proyectos abiertos. No incluye sus archivos ni hace falta instalarlos.
 
 ## Skills de Emil Kowalski
 https://github.com/emilkowalski/skills, revisión 3ee2f06. Criterio de cuándo animar, curvas y duraciones, detalles de celular, prueba con datos difíciles, opciones para comparar y señales de gusto.
@@ -17,3 +17,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 https://github.com/pbakaus/impeccable, revisión 98b3a9d. Clases de pantalla, diferencia entre retocar y rediseñar, lista de señales de diseño genérico y la idea de detectarlas con reglas fijas. Las reglas de `scripts/diseno.mjs` son código propio, no el suyo.
 
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+## Unslop, de Damir Sokolovsky
+https://github.com/heydamir/unslop, revisión 86c7e48. Marco callado y color en uno o dos momentos, no inventar pruebas comerciales, un gráfico principal por pantalla y la prueba de cambiar el nombre del producto. Resumido y adaptado al español, con cambios.
+
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+
+## También se consultaron
+Ideas generales, sin copiar textos ni archivos:
+- Hallmark (MIT, Nutlope/hallmark, 04977e1): nombrar formas de página distintas y no inventar material.
+- huashu-design (MIT, alchaincyf/huashu-design, 186aea4): tres direcciones reales antes de construir y tomar una sola capa de cada referencia.
+- Taste Skill (MIT, Leonxlnx/taste-skill, 033b4aa): una pregunta nueva por sección.
+- Interface Design (MIT, Dammyjay93/interface-design, 2f9be32): partir del mundo del producto.
+- UI UX Pro Max (MIT, nextlevelbuilder/ui-ux-pro-max-skill, c5bf3c9): estilos ordenados por rubro.
+- Web Interface Guidelines (MIT, vercel-labs/web-interface-guidelines, 434b7f9): detalles de uso y accesibilidad.

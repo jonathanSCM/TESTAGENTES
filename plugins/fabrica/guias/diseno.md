@@ -34,6 +34,11 @@ Para que dos opciones sean distintas tiene que cambiar **la forma de organizar**
 - El color del texto secundario sale del fondo. Gris sobre un color se ve sucio.
 - Borde **o** sombra, no los dos.
 
+- En pantallas de trabajo el marco es callado (menú, botones y bordes neutros) y el color rico va en uno o dos lugares del contenido. Un fondo que se nota de color cansa a las ocho horas.
+- Lo urgente va arriba y dice qué hacer: qué pasó, a quién afecta y un botón. Los números resumen van después.
+- Un gráfico principal por pantalla. Un número con su cambio y contra qué se compara no necesita un minigráfico.
+- Ningún botón finge: si no envía, no dice "enviado".
+
 ## 5. Señales de que lo hizo una máquina
 Cambia lo que nadie eligió. Si el negocio lo justifica, se queda.
 - Todo en tarjetas iguales con icono, título y texto. Tarjetas dentro de tarjetas.
@@ -43,5 +48,6 @@ Cambia lo que nadie eligió. Si el negocio lo justifica, se queda.
 - Franja de color al costado de una caja redondeada. Emojis como iconos.
 - Fondo crema con serifa y terracota, o fondo negro con un solo color ácido.
 - Animación de entrada en cada sección. Puntos que laten sin nada en vivo.
+- Saludo con emoji como título. Insignias de "Nuevo" o "Pro" por todos lados.
 - Ventana emergente para algo que cabía en la pantalla.
 - Textos como "potencia tu negocio", "solución integral" o "gestión de".

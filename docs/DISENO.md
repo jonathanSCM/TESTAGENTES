@@ -49,3 +49,11 @@ Se revisaron los skills de Emil Kowalski y Impeccable. De ahí salen el criterio
 Lo que se dejó fuera: Impeccable sortea direcciones visuales desde su servidor y abre páginas de decisión, y juntos los dos suman decenas de archivos de instrucciones. Aquí son dos guías cortas que se leen solo cuando hacen falta.
 
 Lo medible (contraste, zona táctil, letra chica, tarjetas anidadas, plurales) lo revisa `scripts/diseno.mjs` en el navegador, sin gastar tokens. No sabe si algo es feo: eso lo decide el agente mirando las fotos, y al final la persona.
+
+### Webs, estilos y skills de otros (2.3)
+
+Se revisaron por dentro ocho proyectos más y dos comparaciones independientes. Lo que cambió el diseño:
+
+- En una prueba con siete skills, solo dos mejoraron una pantalla de trabajo frente a no usar ninguna, y las estrellas no predijeron el resultado. Por eso las guías son cortas, separan pantallas de trabajo y páginas web, y se lee solo la que toca.
+- La misma prueba recomienda una sola skill de diseño a la vez. El agente ofrece como mucho dos y usa una.
+- Son pruebas chicas, de una corrida por caso y de sitios que venden productos parecidos. Sirven de pista, no de verdad.

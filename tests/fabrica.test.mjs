@@ -54,3 +54,11 @@ test('mirar --diseno: caza lo malo, no molesta con lo bueno y prueba datos extre
   const d = carpeta(); const op = path.join(d, 'opciones.html'); fs.writeFileSync(op, fs.readFileSync(path.join(S, '..', 'plantillas', 'opciones.html'), 'utf8').replace('<!-- OPCIONES -->', '<template data-opcion="Una"><h1>Una</h1></template><template data-opcion="Dos"><style>:host{display:block;background:#123;color:#fff}</style><h1>Dos</h1><p style="color:#234">Casi no se lee</p></template>'));
   const r = correr('mirar.mjs', [op, '?1', '?2', '--diseno', `--carpeta=${path.join(d, 'f')}`], { d, mem: process.env.FABRICA_MEMORIA }); assert.match(r, /^4 fotos/m, r); assert.match(r, /\?2.*poco contraste/, r); assert.doesNotMatch(r, /\?1 .*contraste/, r);
 });
+test('skills: reconoce las instaladas, sugiere el resto y no instala nada', () => {
+  const d = carpeta(); const casa = path.join(d, 'casa'); const poner = (r, n, extra = '') => { fs.mkdirSync(path.join(r, 'skills', n), { recursive: true }); fs.writeFileSync(path.join(r, 'skills', n, 'SKILL.md'), `---\nname: ${n}\ndescription: x\n${extra}---\nHola`); };
+  const ver = (...a) => { const r = spawnSync(process.execPath, [path.join(S, 'skills.mjs'), ...a], { cwd: d, encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: casa } }); return r.stdout + r.stderr; };
+  assert.match(ver('web'), /INSTALADAS: ninguna[\s\S]*NO INSTALADAS\n- impeccable[\s\S]*npx -y skills@latest add/); assert.ok(!fs.existsSync(casa), 'solo mira');
+  poner(casa, 'emil-design-eng'); poner(path.join(d, '.claude'), 'gestures', 'disable-model-invocation: true\n'); const plug = path.join(d, 'plug in'); poner(plug, 'unslop'); fs.mkdirSync(path.join(casa, 'plugins')); fs.writeFileSync(path.join(casa, 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: { 'unslop@heydamir': [{ installPath: plug }] } }));
+  const m = ver('movimiento'); assert.match(m, /^INSTALADAS\n- emil-design-eng/); assert.match(m, /escriba \/gestures/); assert.match(m, /NO INSTALADAS\n- improve-animations/); assert.match(ver('sistema'), /^INSTALADAS\n- unslop:unslop/); assert.match(ver('otra'), /Usa uno/);
+  fs.writeFileSync(path.join(casa, 'plugins', 'installed_plugins.json'), '{roto'); assert.match(ver('movimiento'), /emil-design-eng/, 'un archivo dañado no lo detiene');
+});
