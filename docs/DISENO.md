@@ -57,3 +57,10 @@ Se revisaron por dentro ocho proyectos más y dos comparaciones independientes. 
 - En una prueba con siete skills, solo dos mejoraron una pantalla de trabajo frente a no usar ninguna, y las estrellas no predijeron el resultado. Por eso las guías son cortas, separan pantallas de trabajo y páginas web, y se lee solo la que toca.
 - La misma prueba recomienda una sola skill de diseño a la vez. El agente ofrece como mucho dos y usa una.
 - Son pruebas chicas, de una corrida por caso y de sitios que venden productos parecidos. Sirven de pista, no de verdad.
+
+## El agente de demos (2.4)
+
+- **Una demo no es un sistema chico.** Es una historia de 5 a 9 pasos que abre con el resultado. Por eso no parte de la base de sistemas: tiene su propio motor, sin servidor ni base de datos.
+- **El agente escribe solo lo propio del cliente:** datos, pantallas, estilo y guion. Ventanas, avisos, recorrido, celular, guardado, letras e iconos los pone el motor, que no gasta tokens.
+- **Un solo guion para tres usos:** guía al cliente que entra por el enlace, se presenta con las flechas y es la prueba automática. Si un paso deja de funcionar, la prueba lo dice.
+- **La prueba es corta y cerrada:** clics reales en dos tamaños, sin internet, dentro de un visor que prohíbe guardar datos, y un barrido de botones que no hacen nada. No se escriben pruebas por demo.

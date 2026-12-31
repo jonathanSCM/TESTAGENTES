@@ -8,7 +8,7 @@ export function revisarDiseno(movil) {
   const luz = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const tono = ([r, g, b]) => { const M = Math.max(r, g, b); const d = M - Math.min(r, g, b); if (d < 40) return null; const h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
   const todo = (r) => [...r.querySelectorAll('*')].flatMap((e) => (e.shadowRoot ? [e, ...todo(e.shadowRoot)] : [e])); const padre = (e) => e.parentElement ?? e.getRootNode().host ?? null;
-  const visibles = todo(document.body).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && de(e).visibility !== 'hidden' && !e.closest('svg:not(:scope), [aria-hidden=true], .sr-only'); });
+  const visibles = todo(document.body).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility?.() !== false && de(e).visibility !== 'hidden' && !e.closest('svg:not(:scope), [aria-hidden=true], .sr-only'); });
   const propio = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1); const px = (v) => parseFloat(v) || 0; const tamanos = new Set();
   for (const e of visibles) {
     const s = de(e); const r = e.getBoundingClientRect(); const etiqueta = e.tagName;

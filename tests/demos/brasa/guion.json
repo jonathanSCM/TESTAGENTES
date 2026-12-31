@@ -1,0 +1,6 @@
+[ { "di": "Dos de la mañana, fila en la puerta. La cajera toca lo que piden.", "guia": "Hay fila. Toca lo que piden y la cuenta sale sola.", "ve": ["Pacumuto", "Se acabó"], "haz": [{ "toca": "Pacumuto" }, { "toca": "Agregar Pacumuto" }, { "toca": "Costilla" }], "despues": "Bs 121" },
+  { "di": "Queda una sola costilla y el sistema lo sabe antes que tú.", "guia": "Avisa lo que se está acabando, antes de venderlo de más.", "ve": "Quedan 1", "haz": [{ "toca": "Cobrar" }] },
+  { "di": "Elige el billete y te dice el cambio.", "guia": "Elige el billete y te dice el cambio.", "haz": [{ "elige": ["Para", "Mesa 2"] }, { "toca": "Bs 200" }], "despues": "Dale Bs 79 de cambio" },
+  { "di": "La cocina ya lo tiene, sin gritos.", "guia": "La cocina ya lo tiene, sin papelitos.", "haz": [{ "toca": "Cocina" }], "despues": ["Mesa 2", "2 Pacumuto"] },
+  { "di": "Y tú, desde tu casa, ves cómo va la noche.", "guia": "Y el dueño ve cómo va la noche.", "haz": [{ "toca": "La noche" }], "despues": "Bs 4.126" },
+  { "di": "¿A qué hora se te arma la fila?", "guia": "Eso es todo. Ahora prueba tú." } ]

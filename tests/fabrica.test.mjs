@@ -62,3 +62,20 @@ test('skills: reconoce las instaladas, sugiere el resto y no instala nada', () =
   const m = ver('movimiento'); assert.match(m, /^INSTALADAS\n- emil-design-eng/); assert.match(m, /escriba \/gestures/); assert.match(m, /NO INSTALADAS\n- improve-animations/); assert.match(ver('sistema'), /^INSTALADAS\n- unslop:unslop/); assert.match(ver('otra'), /Usa uno/);
   fs.writeFileSync(path.join(casa, 'plugins', 'installed_plugins.json'), '{roto'); assert.match(ver('movimiento'), /emil-design-eng/, 'un archivo dañado no lo detiene');
 });
+
+// Las demos descargan sus letras e iconos la primera vez: necesita internet y Chrome o Edge.
+const demo = (d, ...a) => { const r = spawnSync(process.execPath, [path.join(S, 'demo.mjs'), ...a], { cwd: d, encoding: 'utf8', env: process.env }); return r.stdout + r.stderr; };
+test('demo: dos demos completas pasan su recorrido, y el archivo no necesita nada de afuera', (t) => {
+  const d = path.join(carpeta(), 'mis demos'); fs.cpSync(path.join(S, '..', '..', '..', 'tests', 'demos'), d, { recursive: true });
+  for (const [n, f, pasos] of [['miga', 'miga-demo.html', 16], ['brasa', 'la-brasa-demo.html', 12]]) {
+    const r = demo(d, 'probar', n); if (/necesito Chrome/.test(r)) return t.skip('sin navegador'); assert.match(r, new RegExp(`Recorrido: ${pasos} pasos`), r); assert.match(r, /Sin problemas detectados/, r); assert.doesNotMatch(r, /AVISOS/, r);
+    const h = fs.readFileSync(path.join(d, n, f), 'utf8'); assert.doesNotMatch(h, /(src|href)=["']https?:|url\(["']?https?:|@import/); assert.match(h, /noindex/); assert.match(h, /demo-titulo/); const g = fs.readFileSync(path.join(d, n, 'guion.md'), 'utf8'); assert.match(g, /toca \*\*/); assert.ok(!h.includes(JSON.parse(fs.readFileSync(path.join(d, n, 'guion.json'), 'utf8'))[0].di), 'lo que se dice en voz alta no viaja al cliente');
+  }
+});
+test('demo: lo roto se nota', (t) => {
+  const d = carpeta(); assert.match(demo(d, 'nueva', 'x', '--nombre', 'Prueba', '--estructura', 'rara'), /ERROR: Estructura/); assert.match(demo(d, 'nueva', 'x', '--nombre', 'Prueba Ñandú', '--estructura', 'movil', '--tema', 'mercado'), /Demo creada/); assert.match(demo(d, 'nueva', 'x', '--nombre', 'Prueba'), /ya hay una demo/);
+  const f = path.join(d, 'x', 'demo.js'); const bueno = fs.readFileSync(f, 'utf8'); const poner = (a, b) => { assert.ok(bueno.includes(a), a); fs.writeFileSync(f, bueno.replace(a, () => b)); };
+  poner('<div class="caja cifra">', '<img src="https://ejemplo.com/a.png"><div class="caja cifra">'); assert.match(demo(d, 'armar', 'x'), /no puede depender de internet/); poner('datos: (h) =>', 'datos: (h) = >'); assert.match(demo(d, 'armar', 'x'), /demo\.js no se puede leer/);
+  poner('<div class="caja cifra">', '<button class="boton" type="button">Exportar</button><p style="color:#ccc">Casi no se lee</p>${d.nada}${String(d.nada)}<div class="caja cifra">'); const g = path.join(d, 'x', 'guion.json'); fs.writeFileSync(g, fs.readFileSync(g, 'utf8').replace('"Guardar pedido"', '"Guardar todo"'));
+  const r = demo(d, 'probar', 'x'); if (/necesito Chrome/.test(r)) return t.skip('sin navegador'); for (const x of [/"Exportar" no hace nada/, /poco contraste/, /se lee "undefined"/, /no encuentro \{"toca":"Guardar todo"\}/, /no aparece "Bs 2\.050"/]) assert.match(r, x, r);
+});

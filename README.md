@@ -33,6 +33,16 @@ npm run inicio
 
 El modo `auto` es lo que evita que pida permiso a cada rato. Si tu cuenta no lo tiene, usa `claude --permission-mode acceptEdits`: preguntará muy poco.
 
+## Una demo para mostrarle a un cliente
+
+En una carpeta con lo que tengas del cliente (documentos, fotos, o nada):
+
+> /fabrica:demo una veterinaria que pierde citas porque las anota en un cuaderno. Quiero mostrarle la agenda y los recordatorios
+
+Te deja un solo archivo `.html`, sin base de datos ni servidor, para subir a cualquier lugar que admita HTML, y un `guion.md` para presentarla. Ábrela, toca **Demo** y **Presentar con las flechas**: cada flecha hace un paso sola. Si la mandas por enlace, el cliente ve el recorrido por su cuenta. Lo que cambie queda solo en su navegador y se reinicia con un botón.
+
+Si dice que sí: `/fabrica:crear convierte en sistema la demo de esta carpeta`.
+
 ## Un agente suelto, en un proyecto que ya tienes
 
 Sirven con cualquier proyecto, aunque no lo haya hecho la fábrica. Abre `claude` en su carpeta y pídelo:

@@ -31,3 +31,11 @@ Ideas generales, sin copiar textos ni archivos:
 - Interface Design (MIT, Dammyjay93/interface-design, 2f9be32): partir del mundo del producto.
 - UI UX Pro Max (MIT, nextlevelbuilder/ui-ux-pro-max-skill, c5bf3c9): estilos ordenados por rubro.
 - Web Interface Guidelines (MIT, vercel-labs/web-interface-guidelines, 434b7f9): detalles de uso y accesibilidad.
+
+## Demos
+El agente de demos (`skills/demo`, `guias/demo.md`, `demo/`, `scripts/demo.mjs`) es código propio. Ideas que se tomaron:
+- clickable-prototype-skill (MIT, lofti198/clickable-prototype-skill, ce867b8): un solo archivo, guía paso a paso sobre la interfaz y un recorrido que se prueba solo.
+- "Do the last thing first", del método Great Demo! de Peter Cohan, y los análisis públicos de Gong: abrir con el resultado.
+- El informe 2026 de demos interactivas de Navattic: largo del recorrido y de los textos.
+
+Cada demo lleva adentro letras de Fontsource (SIL OFL 1.1) e iconos de Lucide (ISC).

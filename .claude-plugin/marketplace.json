@@ -8,7 +8,7 @@
     {
       "name": "fabrica",
       "source": "./plugins/fabrica",
-      "description": "Arma un sistema desde un brief, y trae agentes sueltos para proyectos que ya tienes"
+      "description": "Arma un sistema desde un brief, hace demos en un solo HTML, y trae agentes sueltos para proyectos que ya tienes"
     }
   ]
 }

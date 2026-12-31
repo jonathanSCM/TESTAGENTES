@@ -1,0 +1,6 @@
+[
+  { "di": "Lo primero es el resultado: esto ves al abrir cada mañana.", "guia": "Esto ves al abrir: cuánto falta cobrar hoy.", "ve": "Por cobrar", "haz": [{ "toca": "Pedidos" }] },
+  { "di": "Tomar un pedido lleva segundos.", "guia": "Toma un pedido nuevo.", "haz": [{ "toca": "Nuevo pedido" }, { "escribe": ["Cliente", "Ana Roca"] }, { "escribe": ["Total", "420"] }, { "toca": "Guardar pedido" }], "despues": "Pedido de Ana Roca guardado" },
+  { "di": "Y vuelve solo al resumen.", "guia": "El resumen ya cuenta el pedido nuevo.", "haz": [{ "toca": "Hoy" }], "despues": "Bs 2.050" },
+  { "di": "¿Qué te gustaría ver con tus propios datos?", "guia": "Eso es todo. Ahora puedes tocar lo que quieras." }
+]

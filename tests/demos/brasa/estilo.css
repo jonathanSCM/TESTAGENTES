@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark; --radio: 0.35rem; --peso-titulo: 400;
+  --fondo: #1b1512; --panel: #28201b; --hundido: #362b24; --tinta: #fbf1e6; --suave: #c4b0a0; --linea: #46382f;
+  --acento: #ffb21a; --sobre-acento: #241600; --destello: #ffb21a; --barra: #120d0a; --barra-tinta: #ffb21a; --barra-suave: #c4b0a0; --barra-activa: #2f2119;
+  --bien: #79cf8d; --ojo: #ffb21a; --mal: #ff8d78; --info: #8fc3ef;
+}
+h1, h2 { letter-spacing: 0; text-transform: uppercase; }
+.lena { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 0.35rem; background: var(--acento); color: #241600; font: 400 1.5rem/1 var(--letra-titulo); }
+/* El gesto propio: la parrilla. Cada plato es un botón grande y se apaga cuando se acaba. */
+.parrilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.6rem), 1fr)); gap: 0.75rem; } .plato { position: relative; display: grid; align-content: space-between; gap: 1.6rem; min-height: 9rem; padding: 1rem; border: 0; border-radius: var(--radio); background: var(--t); color: #1d1208; text-align: left; transition: scale 0.12s var(--salir); } .plato:active { scale: 0.96; } .plato strong { font: 400 1.5rem/1.05 var(--letra-titulo); text-transform: uppercase; } .plato span { font-weight: 700; font-size: 1.1rem; } .plato:disabled { background: var(--hundido); color: var(--suave); cursor: not-allowed; } .plato small { color: inherit; font-weight: 600; } .plato .lleva { position: absolute; right: 0.7rem; bottom: 0.7rem; display: grid; place-items: center; min-width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #1d1208; color: #fff; font: 400 1.2rem/1 var(--letra-titulo); }
+.cuentita { display: grid; align-content: start; gap: 0.25rem; min-height: 100%; grid-template-rows: auto 1fr auto; } .totalazo { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-top: 2px solid var(--linea); } .totalazo b { font: 400 2.8rem/1 var(--letra-titulo); color: var(--acento); } .billetes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+.comanda { padding: 1.1rem; border-radius: var(--radio); background: #fbf1e6; color: #241a12; } .comanda h2 { font-size: 2rem; } .comanda small { color: #6d5644; } .comanda .boton { margin-top: 1rem; border-color: transparent; background: #241a12; color: #fff; } .comanda .boton:hover:not(:disabled) { background: #46382f; }
